@@ -70,6 +70,10 @@ The skills share the `scripts/`, `assets/` and `references/` folders in the proj
 
 The app needs no API keys or passwords. `.gitignore` excludes common credential files, but it cannot spot a secret pasted into another file, so check your changes before you commit.
 
+## License
+
+[MIT](LICENSE). Stockfish is an optional development tool with its own licence. It is not included in this repository or in the app.
+
 ---
 
 ## 中文說明
@@ -92,3 +96,5 @@ The app needs no API keys or passwords. `.gitignore` excludes common credential 
 **Skills**：`chess-coach` 檢討對局、`chess-lesson-author` 新增課程、`chess-puzzle-builder` 產生題目。三個 skill 共用根目錄的檔案，要在這個專案裡使用。
 
 **限制**：進度不會跨裝置同步、電腦強度沒有測過 Elo、沒有棋鐘。
+
+**授權**：[MIT](LICENSE)。Stockfish 是選用的開發工具，有自己的授權，不包含在這個 repo 或 app 裡。

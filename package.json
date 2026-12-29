@@ -2,6 +2,7 @@
   "name": "chess-classroom",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "中英雙語西洋棋教學 app：課程、題庫、對弈 playground",
   "scripts": {
     "build": "node scripts/build.cjs",
