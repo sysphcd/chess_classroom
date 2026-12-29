@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>西洋棋教室</title>
+<meta name="claude:search" content="互動式西洋棋教學 app，繁體中文與英文可切換。選初級、中級或高級，跟著課程在棋盤上學走法、規則、戰術與殘局，解練習題，再和電腦對弈並看教練點評。含規則手冊與局面編輯器。紫紅與白色棋盤。Interactive chess trainer in Chinese and English: lessons, puzzles, play vs computer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1019);--ink:light-dark(#2a1526,#f8edf4);--soft:light-dark(#6d5568,#c9b0c1);--line:light-dark(#e3d3dd,#4a3042);--panel:light-dark(#f8f0f5,#2c1a27);--bar:light-dark(#4b2245,#3a1a35);--sun:#f2b21b;--sq1:light-dark(#f3e6ed,#dcc7d3);--sq2:light-dark(#8f5f88,#7c4f76);--good:light-dark(#11663c,#7fdca8);--bad:light-dark(#b3261e,#ffa69e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;line-height:1.25;margin:0}p{margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}[hidden]{display:none!important}
+.wrap{max-width:1160px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--bar);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-top:12px}
+h1{font-size:24px;flex:1 0 auto}
+.seg{display:flex;background:#ffffff1f;border-radius:10px;padding:3px}
+.seg button{border:0;background:none;color:#fff;min-height:40px;padding:0 14px;border-radius:8px}
+.seg [aria-pressed=true]{background:var(--sun);color:#2a1526;font-weight:700}
+nav{display:flex;flex:1 1 0;gap:4px}#lang{flex:none;min-height:44px;padding:0 10px;margin-inline-start:auto;border:0;border-radius:10px;background:none;color:#fff;text-decoration:underline;text-underline-offset:4px;font-size:15px}header .wrap::before{content:"";order:1;flex-basis:100%;height:0;margin-top:-6px}nav,#lang{order:2}
+@media(max-width:430px){nav button{font-size:15px;padding:0 2px}:lang(en) .seg{flex:1 1 100%}:lang(en) .seg button{flex:1;padding:0 6px}}
+nav button{flex:1;max-width:150px;border:0;background:none;color:#ecd9e6;min-height:46px;padding:0 4px;border-radius:10px 10px 0 0}
+nav [aria-current=page]{background:var(--bg);color:var(--ink);font-weight:700}
+
+main{padding-block:18px 56px}
+#stage{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#boardBox{width:100%;max-width:560px;margin-inline:auto}
+@media(min-width:800px){#stage{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:36px}#boardBox{grid-area:1/1/4/2;margin:0;max-width:min(600px,calc(100vh - 150px))}#head,#act,#list{grid-column:2}main{padding-top:28px}}
+#head h2{font-size:clamp(21px,3vw,28px);margin-bottom:4px}#head .meta{color:var(--soft);font-size:14px}#head p{max-width:36em}
+.msg{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--panel);font-weight:500}.msg.good{color:var(--good)}.msg.bad{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}.btn:hover{background:var(--panel)}.btn:disabled{opacity:.45;cursor:default}
+.btn.pri{background:var(--sun);border-color:var(--sun);color:#2a1526;font-weight:700}.btn[aria-pressed=true]{background:var(--bar);color:#fff}
+.opts{display:grid;gap:8px;margin-bottom:10px}.opts .btn{text-align:start;padding-block:8px}
+
+.board{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sq{position:relative;border:0;padding:0;margin:0;background:var(--sq1);aspect-ratio:1;border-radius:0;color:#6b3f65;-webkit-tap-highlight-color:transparent}
+.sq.d{background:var(--sq2);color:#fbeef6}.sq:focus-visible{outline-offset:-3px;z-index:2}
+.sq.last{box-shadow:inset 0 0 0 99px #f2b21b66}.sq.sel{box-shadow:inset 0 0 0 99px #f2b21bb8}.sq.mark{box-shadow:inset 0 0 0 4px var(--sun)}
+.sq.chk{background:radial-gradient(#ff3b30 20%,#d9342b88 70%)}
+.sq.can::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#2a152699}.sq.can.cap::after{inset:4%;background:none;border:4px solid #2a152699}
+.sq i{position:absolute;font:600 clamp(10px,1.1vw,13px)/1 "Noto Sans TC",sans-serif;pointer-events:none}.sq .r{top:4px;left:4px}.sq .f{bottom:4px;right:4px}
+.pc{position:absolute;inset:3%;width:94%;height:94%;pointer-events:none}.own{touch-action:none}
+.w{--f:#fffdfb;--s:#2a1526}.b{--f:#2a1526;--s:#fbeef6}
+.ghost{position:fixed;z-index:9;pointer-events:none;filter:none}.star{position:absolute;inset:20%;width:60%;height:60%;pointer-events:none}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.promo{position:absolute;inset:0;background:#2a1526b3;display:grid;place-content:center;gap:10px;z-index:3;color:#fff;text-align:center}
+.promo div{display:flex;gap:6px}.promo button{position:relative;width:64px;height:64px;border:0;border-radius:10px;background:var(--sq1)}
+.eval{height:10px;border-radius:5px;background:#2a1526;border:1px solid var(--line);overflow:hidden;margin-top:8px}.eval b{display:block;height:100%;background:#fffdfb;border-right:2px solid var(--sun);transition:width .4s}
+
+#list h3{font-size:18px;margin:10px 0 8px}
+.lessons{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.lessons button{display:flex;gap:12px;align-items:center;width:100%;min-height:46px;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;padding:4px 8px}
+.lessons [aria-current=true]{background:var(--panel);font-weight:700}.lessons small{margin-inline-start:auto;color:var(--soft);font-size:13px;white-space:nowrap}
+.tick{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line)}.ok .tick{border-color:var(--good);background:var(--good);box-shadow:inset 0 0 0 4px var(--bg)}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}.nums button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:none}
+.nums .ok{color:var(--good);border-color:var(--good);font-weight:700}.nums [aria-current=true]{background:var(--sun);color:#2a1526;border-color:var(--sun);font-weight:700}
+.moves{display:grid;grid-template-columns:2.4em 1fr 1fr;max-height:220px;overflow-y:auto;background:var(--panel);border-radius:10px;padding:6px 10px;align-items:center}
+.moves span{color:var(--soft);font-size:14px}.moves button{border:0;background:none;text-align:start;min-height:34px;padding:0 8px;border-radius:6px}.moves [aria-current=true]{background:var(--sun);color:#2a1526}
+.field{display:flex;gap:8px;margin-top:8px}.field input,.field select,#q{flex:1;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.pal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}.pal button{position:relative;aspect-ratio:1;border:0;border-radius:8px;background:var(--sq1);color:#2a1526;font-size:14px;padding:0}.pal [aria-pressed=true]{box-shadow:0 0 0 3px var(--sun)}
+label.chk{display:flex;gap:10px;align-items:center;min-height:44px}label.chk input{width:20px;height:20px;accent-color:#8f5f88}
+#q{width:100%;margin-bottom:8px}
+#rules h2{font-size:22px;margin:22px 0 4px}#rules article{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 24px;padding:14px 0;border-top:1px solid var(--line)}
+#rules ul{margin:0;padding-inline-start:1.2em;max-width:44em}#rules .board{width:220px;max-width:100%}
+@media(min-width:800px){#rules article{grid-template-columns:220px minmax(0,1fr)}#rules .body{grid-column:2}#rules [data-fen]{grid-column:2}#rules .sq i{display:none}}
+
+</style></head><body>
+<header><div class="wrap"><h1 id="name">西洋棋教室</h1>
+<div class="seg" role="group" aria-label="等級" id="levels"></div>
+<nav aria-label="功能" id="tabs"></nav><button id="lang" data-a="lang">English</button></div></header>
+<main class="wrap">
+<div id="stage"><section id="head" aria-live="polite"></section><div id="boardBox"></div><section id="act"></section><section id="list"></section></div>
+<div id="rules" hidden><input id="q" type="search" placeholder="搜尋規則或術語，例如 castling" aria-label="搜尋規則或術語"><div id="ruleList"></div></div>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="p1" viewBox="0 0 45 45"><g fill="var(--f)" stroke="var(--s)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M18.700 20.500h7.600c.2 5.500 2.700 8.500 5 13H13.700c2.300-4.500 4.800-7.500 5-13z"/><path d="M16 21.300c0-1.200.9-2 2-2h9c1.100 0 2 .8 2 2s-.9 2-2 2h-9c-1.100 0-2-.8-2-2z"/><circle cx="22.500" cy="13.500" r="5.900"/><path d="M10 39.500v-3c0-1.800 1.500-3 3.300-3h18.400c1.800 0 3.300 1.200 3.300 3v3z"/></g></symbol><symbol id="p2" viewBox="0 0 45 45"><g fill="var(--f)" stroke="var(--s)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M14.500 33.500c0-6.500 5.500-8.500 6.500-14-2.300 2-4.500 2.300-6.700 2.700l-2.600 2.600c-1.200 1-3-.1-3.200-1.600-.2-1.300.3-2.300 1-3.400 2.200-3.300 3.500-7.300 7.200-10.200L17.500 5l4 3c8 .6 12.500 7.500 12.500 16 0 3.700-.8 6.800-1.800 9.500z"/><path d="M26 11.500c3.300 2.800 4.800 7 4.700 12.500" fill="none"/><circle cx="17.600" cy="13.800" r="1.100" fill="var(--s)" stroke="none"/><path d="M10 39.500v-3c0-1.800 1.500-3 3.300-3h18.400c1.800 0 3.300 1.200 3.300 3v3z"/></g></symbol><symbol id="p3" viewBox="0 0 45 45"><g fill="var(--f)" stroke="var(--s)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M22.500 9.500c5 3.800 8.200 8.300 8.200 13 0 3.200-1.500 5.500-3.700 7l1.500 4h-12l1.500-4c-2.200-1.500-3.700-3.800-3.700-7 0-4.700 3.200-9.200 8.200-13z"/><circle cx="22.500" cy="7" r="2.700"/><path d="M25.800 14.500l-4.300 6.500M17.500 29.500h10" fill="none"/><path d="M10 39.500v-3c0-1.800 1.500-3 3.300-3h18.400c1.800 0 3.300 1.200 3.300 3v3z"/></g></symbol><symbol id="p4" viewBox="0 0 45 45"><g fill="var(--f)" stroke="var(--s)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M16.500 18h12l1.700 15.500H14.800z"/><path d="M11.500 7.500h5.200v3.300h3.400V7.500h4.800v3.300h3.400V7.500h5.200v7.300L30 18.500H15l-3.500-3.700z"/><path d="M10 39.500v-3c0-1.800 1.500-3 3.300-3h18.400c1.800 0 3.300 1.200 3.300 3v3z"/></g></symbol><symbol id="p5" viewBox="0 0 45 45"><g fill="var(--f)" stroke="var(--s)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M13.500 33.500L8.500 15l7 7.500 1.600-12 5.400 11 5.400-11 1.600 12 7-7.500-5 18.500z"/><path d="M12.700 29.500c6-1.800 13.600-1.800 19.600 0" fill="none"/><circle cx="8" cy="13" r="2.200"/><circle cx="17" cy="8.500" r="2.200"/><circle cx="28" cy="8.500" r="2.200"/><circle cx="37" cy="13" r="2.200"/><path d="M10 39.500v-3c0-1.800 1.500-3 3.300-3h18.400c1.800 0 3.300 1.200 3.300 3v3z"/></g></symbol><symbol id="p6" viewBox="0 0 45 45"><g fill="var(--f)" stroke="var(--s)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M20.900 1.800h3.200v2.900h2.900v3.200h-2.900V12h-3.200V7.900H18V4.700h2.900z" stroke-width="1.300"/><path d="M13.500 33.500L9.500 18.500c-.4-2 1-3.500 3-3.500h20c2 0 3.400 1.500 3 3.500l-4 15z"/><path d="M16.500 15c0-3 2.700-4.500 6-4.500s6 1.500 6 4.500z"/><path d="M12.500 29.500c6.200-1.800 13.800-1.800 20 0M22.500 19v7M19 22.500h7" fill="none"/><path d="M10 39.500v-3c0-1.800 1.500-3 3.300-3h18.400c1.800 0 3.300 1.200 3.300 3v3z"/></g></symbol></svg>
+<script type="application/json" id="content">{"lessons":[{"id":"b1","level":"beginner","title":"棋盤與擺位","steps":[{"t":"棋盤 8×8 共 64 格。直的叫 file（a–h），橫的叫 rank（1–8），兩者合起來就是格子的座標，例如 e4。擺棋盤時，每位玩家的右下角一定是淺色格。","fen":"8/8/8/8/8/8/8/8 w - - 0 1","marks":["h1","a8"]},{"t":"依序點出這三格。座標是之後看棋譜的基礎。","fen":"8/8/8/8/8/8/8/8 w - - 0 1","task":{"k":"tap","sq":["e4","c6","g2"]}},{"t":"開局擺法：Rook 在角落，往內依序是 Knight、Bishop，中間是 Queen 與 King，前排 8 個 Pawn。記法：Queen 站在自己顏色的格子上，白 Queen 在淺色 d1，黑 Queen 在深色 d8。白方先走，之後輪流各走一步，不能跳過。","fen":"start","marks":["d1","d8"]},{"t":"白方的 King 開局站在哪一格？","fen":"start","task":{"k":"quiz","opts":["d1","e1","e8"],"a":1,"why":"Queen 站同色格 d1，King 就在旁邊的 e1。"}}]},{"id":"b2","level":"beginner","title":"Rook 與 Bishop","steps":[{"t":"Rook 走直線與橫線，距離不限，不能跳過棋子。吃子方式和走法相同：走到對方棋子的格子並取代它。點 Rook 看它能去哪。","fen":"8/8/8/8/3R4/8/8/8 w - - 0 1"},{"t":"用 3 步吃完所有星星。","fen":"8/8/8/8/8/8/8/R7 w - - 0 1","task":{"k":"stars","sq":["a6","f6","f2"],"max":3}},{"t":"Bishop 走斜線，距離不限，也不能跳子。所以一隻 Bishop 一輩子只待在同一種顏色的格子上，雙方各有一隻淺格、一隻深格 Bishop。","fen":"8/8/8/8/3B4/8/8/8 w - - 0 1"},{"t":"用 3 步吃完所有星星。","fen":"8/8/8/8/8/8/8/2B5 w - - 0 1","task":{"k":"stars","sq":["f4","c7","a5"],"max":3}}]},{"id":"b3","level":"beginner","title":"Queen 與 King","steps":[{"t":"Queen = Rook + Bishop，直、橫、斜都能走，距離不限。它是最強的棋子，也因此最怕被便宜的棋子追著打。","fen":"8/8/8/8/3Q4/8/8/8 w - - 0 1"},{"t":"用 3 步吃完所有星星。","fen":"8/8/8/8/8/8/8/3Q4 w - - 0 1","task":{"k":"stars","sq":["d7","g4","b4"],"max":3}},{"t":"King 可以往八個方向走，但一次只能一格，而且不能走進被對方攻擊的格子。點 King：靠近黑 Rook 的那條線是禁區。","fen":"5r1k/8/8/8/4K3/8/8/8 w - - 0 1","marks":["f3","f4","f5"]},{"t":"兩個 King 可以站在相鄰的格子嗎？","fen":"8/8/3k4/8/3K4/8/8/8 w - - 0 1","marks":["c5","d5","e5"],"task":{"k":"quiz","opts":["可以","不行"],"a":1,"why":"走過去就等於把自己送進對方 King 的攻擊範圍，屬於非法走法。"}}]},{"id":"b4","level":"beginner","title":"Knight 的 L 形","steps":[{"t":"Knight 走 L 形：一個方向兩格，再轉彎一格。它是唯一能跳過其他棋子的棋子。每走一步，腳下的格子顏色一定改變。","fen":"8/8/8/8/3N4/8/8/8 w - - 0 1"},{"t":"前面全是 Pawn 也擋不住它。把 g1 的 Knight 跳到 f3，這也是最常見的開局走法之一。","fen":"start","task":{"k":"line","line":["Nf3"],"hint":"點 g1，再點 f3"}},{"t":"用 4 步吃完所有星星。","fen":"8/8/8/8/8/8/8/1N6 w - - 0 1","task":{"k":"stars","sq":["c3","e4","f6","g8"],"max":4}},{"t":"挑戰：從 a1 到 h8，最少要 6 步。","fen":"8/8/8/8/8/8/8/N7 w - - 0 1","task":{"k":"stars","sq":["h8"],"max":6}}]},{"id":"b5","level":"beginner","title":"Pawn 與升變","steps":[{"t":"Pawn 只能往前走一格，從起始位置出發時可以選擇走兩格。它永遠不能後退。把 e2 的 Pawn 走兩格。","fen":"start","task":{"k":"line","line":["e4"],"hint":"點 e2，再點 e4"}},{"t":"Pawn 是唯一「走法和吃法不同」的棋子：直走、斜吃，只能吃斜前方一格。吃掉黑 Pawn。","fen":"4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1","task":{"k":"line","line":["exd5"],"hint":"斜前方是 d5"}},{"t":"兩個 Pawn 正面相撞時，誰能走？","fen":"4k3/8/8/4p3/4P3/8/8/4K3 w - - 0 1","task":{"k":"quiz","opts":["白 Pawn 可以吃掉黑 Pawn","兩個都動不了"],"a":1,"why":"Pawn 不能直吃，前方被擋就卡住，除非旁邊有東西可以斜吃。"}},{"t":"Promotion（升變）：Pawn 走到最後一列時，必須當場換成 Queen、Rook、Bishop 或 Knight。不受場上現有棋子限制，可以有兩個以上的 Queen。把它升成 Queen。","fen":"7k/P7/8/8/8/8/8/K7 w - - 0 1","task":{"k":"line","line":["a8=Q+"],"hint":"走到 a8 後選 Queen"}}]},{"id":"b6","level":"beginner","title":"將軍與三種應法","steps":[{"t":"King 被攻擊叫 check（將軍），必須立刻處理。只有三種方法：移開 King、擋住攻擊線、吃掉攻擊者。Knight 和 Pawn 的將軍擋不了。現在黑 Rook 正在將軍。","fen":"4r1k1/5ppp/8/8/Q7/8/3B4/4K3 w - - 0 1","arrows":["e8e1"]},{"t":"用 Bishop 擋住這條線。","fen":"4r1k1/5ppp/8/8/Q7/8/3B4/4K3 w - - 0 1","task":{"k":"line","line":["Be3"],"hint":"Bishop 可以站到 e file 上的 e3"}},{"t":"同一個局面，其實有更好的應法：直接吃掉攻擊者，而且還贏了。","fen":"4r1k1/5ppp/8/8/Q7/8/3B4/4K3 w - - 0 1","task":{"k":"line","line":["Qxe8#"],"hint":"沿著 a4–e8 斜線看"}}]},{"id":"b7","level":"beginner","title":"將死與逼和","steps":[{"t":"Checkmate（將死）：King 被將軍，而且三種應法都不成立，棋局立刻結束。黑 King 被自己的 Pawn 關住了，一步將死它。","fen":"6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1","task":{"k":"line","line":["Ra8#"],"hint":"看第 8 列"}},{"t":"Stalemate（逼和）：輪到走的一方沒有被將軍，但沒有任何合法走法，結果是和棋。輪到黑方走，這盤棋的結果是？","fen":"7k/5Q2/6K1/8/8/8/8/8 b - - 0 1","task":{"k":"quiz","opts":["白方勝","和棋","繼續下"],"a":1,"why":"黑 King 沒被將軍，但 g8、g7、h7 都被控制，沒有合法走法。優勢方最常見的失誤就是這個。"}},{"t":"避開逼和，一步將死黑 King。走 Qf7 會變成上一題的和棋。","fen":"7k/8/6K1/8/8/8/8/5Q2 w - - 0 1","task":{"k":"line","line":["Qf8#"],"hint":"要「將軍」，不只是圍住"}}]},{"id":"b8","level":"beginner","title":"Castling 王車易位","steps":[{"t":"Castling（王車易位）是唯一一次動兩個棋子的走法：King 往 Rook 方向走兩格，Rook 跳到 King 的另一側。先做短易位 O-O。","fen":"r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1","task":{"k":"line","line":["O-O"],"hint":"點 King，再點 g1"}},{"t":"往 Queen 側是長易位 O-O-O：King 到 c1，Rook 到 d1。","fen":"r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1","task":{"k":"line","line":["O-O-O"],"hint":"點 King，再點 c1"}},{"t":"五個條件缺一不可：King 沒動過、那隻 Rook 沒動過、中間沒有棋子、King 現在沒被將軍、King 經過與到達的格子都沒被攻擊。這裡黑 Bishop 控制了 f1，只剩一邊能易位。","fen":"4k3/8/8/8/2b5/8/PP1P2PP/R3K2R w KQ - 0 1","arrows":["c4f1"],"task":{"k":"line","line":["O-O-O"],"hint":"短易位會經過 f1"}},{"t":"King 曾經被將軍，但用擋的方式化解，King 和 Rook 都沒動過。之後還能易位嗎？","fen":"r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1","task":{"k":"quiz","opts":["可以","不行"],"a":0,"why":"只看 King、Rook 有沒有動過。被將過軍不會失去權利，只是「正在被將軍時」不能易位。"}}]},{"id":"b9","level":"beginner","title":"En passant 吃過路兵","steps":[{"t":"對方 Pawn 走兩格，剛好停在你的 Pawn 旁邊時，你可以把它當成只走了一格來吃。只有緊接著的下一步能吃，過了就失效。黑方剛走 d7–d5，吃掉它。","fen":"4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2","arrows":["d7d5"],"task":{"k":"line","line":["exd6"],"hint":"你的 Pawn 會走到 d6，被吃的 Pawn 在 d5"}},{"t":"黑 Pawn 分兩次、各走一格，才來到你的 Pawn 旁邊。可以 en passant 嗎？","fen":"4k3/8/8/3pP3/8/8/8/4K3 w - - 0 2","task":{"k":"quiz","opts":["可以","不行"],"a":1,"why":"必須是對方上一步剛好走了兩格。"}}]},{"id":"b10","level":"beginner","title":"和棋與棋桌規矩","steps":[{"t":"和棋的情況：逼和、雙方同意、同一局面出現 3 次（要主動提出）、連續 50 回合沒動 Pawn 也沒吃子（要主動提出）、雙方都不可能將死對方（dead position）。如果無人提出，同一局面出現 5 次或滿 75 回合，會自動判和。","fen":"8/8/4k3/8/8/3KB3/8/8 w - - 0 1"},{"t":"白方多一隻 Bishop，這盤棋的結果是？","fen":"8/8/4k3/8/8/3KB3/8/8 w - - 0 1","task":{"k":"quiz","opts":["白方可以贏","和棋"],"a":1,"why":"K+B 對 K 不可能將死，K+N 對 K 也是，直接和棋。"}},{"t":"正式比賽有 touch-move：碰了自己的棋子就要走它，碰了對方的就要吃它（前提是有合法走法）。只想扶正棋子，先說「I adjust」或「j'adoube」。易位時先動 King，而且全程只用一隻手。","fen":"start"},{"t":"實體棋盤比賽中你想短易位，應該先碰哪個棋子？","fen":"r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1","task":{"k":"quiz","opts":["Rook","King","都可以"],"a":1,"why":"先故意碰 Rook 再碰 King，FIDE 規則不允許你在這一步往那一側易位，得照 touch-move 走 Rook。"}}]},{"id":"b11","level":"beginner","title":"棋子價值與交換","steps":[{"t":"常用估值：Pawn 1、Knight 3、Bishop 3、Rook 5、Queen 9。King 無價。這是經驗法則，不是規則，但足夠判斷多數交換划不划算。","fen":"start"},{"t":"你用 Knight 換掉對方的 Rook。划算嗎？","fen":"4k2r/8/6N1/8/8/8/8/4K3 w - - 0 1","task":{"k":"quiz","opts":["划算，賺約 2 分","不划算","剛好平手"],"a":0,"why":"5 − 3 = 2，這種交換叫 winning the exchange。"}},{"t":"每一步之前先問：哪些棋子沒人保護？Queen 有好幾個東西可以吃，只有一個能白吃一整隻棋子。","fen":"6k1/pp3pp1/4p2p/3b4/8/2n1Q3/5PPP/6K1 w - - 0 1","task":{"k":"line","line":["Qxc3"],"hint":"h6 和 e6 都有保護，c3 呢？"}}]},{"id":"b12","level":"beginner","title":"第一盤棋怎麼開始","steps":[{"t":"開局四件事：用 Pawn 佔中央、出動 Knight 和 Bishop、早點易位、不要太早出 Queen。照著走一次：先走 e4。","fen":"start","task":{"k":"line","line":["e4","e5","Nf3","Nc6","Bc4","Bc5","O-O"],"hint":"e4 → Nf3 → Bc4 → O-O","say":["佔中央，並打開 Bishop 與 Queen 的路","出動 Knight，順便攻擊 e5","Bishop 瞄準弱點 f7","King 安全了，Rook 也上線"]}},{"t":"新手最常中的招：白方用 Bishop + Queen 瞄準 f7，下一步就是將死。你是黑方，走一步擋住它。","fen":"r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3","arrows":["h5f7","c4f7"],"task":{"k":"line","line":[["g6","Qe7","Qf6"]],"hint":"擋住 Queen 的線，或多一個棋子保護 f7"}},{"t":"走每一步之前的檢查清單：對方上一步想幹嘛？我有沒有棋子被攻擊？走完之後會不會白送棋子？養成這三問，就能避開大部分新手失誤。接著去「對弈」用初級對手下一盤。","fen":"start"}]},{"id":"i1","level":"intermediate","title":"看懂棋譜 SAN","steps":[{"t":"SAN 的寫法：棋子字母 + 目的格。K、Q、R、B、N，Pawn 不寫字母。x 是吃子，+ 是將軍，# 是將死，O-O 是短易位，=Q 是升變。照棋譜走：Bb5。","fen":"r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3","task":{"k":"line","line":["Bb5"],"hint":"f1 的 Bishop 到 b5"}},{"t":"兩個同類棋子都能到同一格時，要補上出發的 file 或 rank。走 Rad1（a file 的 Rook 到 d1）。","fen":"4k3/8/8/8/8/8/4KPPP/R6R w - - 0 1","task":{"k":"line","line":["Rad1"],"hint":"a1 的 Rook"}},{"t":"Pawn 吃子寫出發的 file。「exd5」是什麼意思？","fen":"rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2","task":{"k":"quiz","opts":["d5 的 Pawn 吃 e4","e file 的 Pawn 吃 d5","Bishop 吃 d5"],"a":1,"why":"小寫字母是 file，沒有大寫字母代表是 Pawn。"}},{"t":"評註符號：! 好棋、!! 妙手、? 失誤、?? 大漏著、!? 有意思、?! 可疑。PGN 是存整盤棋的文字格式，FEN 是存單一局面的一行文字。「對弈」分頁兩種都能複製。","fen":"start"}]},{"id":"i2","level":"intermediate","title":"Fork 雙重攻擊","steps":[{"t":"Fork：一個棋子同時攻擊兩個以上目標，對方只能救一個。Knight 最擅長，因為它攻擊 Queen 時 Queen 打不到它。找出同時攻擊 King 和 Queen 的格子。","fen":"2q3k1/pp3ppp/8/3N4/8/8/PP3PPP/6K1 w - - 0 1","task":{"k":"line","line":["Ne7+","Kf8","Nxc8"],"hint":"哪一格同時打到 g8 和 c8？","say":["King 被將軍，必須先處理","賺到 Queen"]}},{"t":"Pawn 也能 fork，而且最划算：它幾乎不怕被換掉。一步同時攻擊 Knight 和 Bishop。","fen":"r4rk1/ppp2ppp/2n1b3/8/3PP3/5N2/PP2BPPP/R4RK1 w - - 0 1","task":{"k":"line","line":["d5"],"hint":"往前推一格"}},{"t":"找 fork 的方法：先找沒保護的棋子和 King 的位置，再看它們有沒有共同的攻擊格。","fen":"2q3k1/pp3ppp/8/3N4/8/8/PP3PPP/6K1 w - - 0 1","arrows":["e7g8","e7c8"],"marks":["e7"]}]},{"id":"i3","level":"intermediate","title":"Pin 牽制","steps":[{"t":"Pin：攻擊一個棋子，而它後面站著更重要的棋子，所以不能動。後面是 King 時叫 absolute pin，依規則不能離開那條線。用 Rook 牽制 Queen。","fen":"4k3/ppp2ppp/8/4q3/8/8/5PPP/R4K2 w - - 0 1","task":{"k":"line","line":["Re1"],"hint":"Queen 和 King 在同一條 file"}},{"t":"被 absolute pin 的棋子還能「控制」格子嗎？圖中黑 Knight 被牽制，白 King 可以走到 f3 嗎？","fen":"4k3/8/8/4n3/8/8/4R1K1/8 w - - 0 1","arrows":["e2e8"],"task":{"k":"quiz","opts":["可以，它反正不能動","不行，f3 仍算被攻擊"],"a":1,"why":"規則上，棋子就算自己不能動，仍然算攻擊它的目標格。"}},{"t":"後面是 Queen 或其他棋子時叫 relative pin：可以動，但通常會虧。開局常見的 Bg5 牽制 f6 Knight 就是這種。","fen":"rnbqkb1r/ppp2ppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR b KQkq - 0 4","arrows":["g5d8"]},{"t":"牽制之後的標準後續：趁它不能動，再加一個攻擊者，最好是 Pawn。e5 的 Knight 已經被釘住了。","fen":"4k3/ppp2ppp/8/4n3/8/8/PPPP2PP/4R1K1 w - - 0 1","arrows":["e1e8"],"task":{"k":"line","line":["d4","f6","dxe5"],"hint":"哪個 Pawn 能攻擊 e5？","say":["Knight 逃不掉","白賺一隻 Knight"]}}]},{"id":"i4","level":"intermediate","title":"Skewer 串擊","steps":[{"t":"Skewer 是反過來的 pin：前面站著更值錢的棋子，被迫讓開後，後面的被吃。","fen":"4q3/8/8/4k3/8/8/6PP/R5K1 w - - 0 1","task":{"k":"line","line":["Re1+","Kd6","Rxe8"],"hint":"King 和 Queen 在同一條 file","say":["King 必須離開 e file","後面的 Queen 沒人保護"]}},{"t":"Bishop 沿著斜線也能做到。","fen":"q7/8/8/3k4/8/8/5P1P/5BK1 w - - 0 1","task":{"k":"line","line":["Bg2+","Kd4","Bxa8"],"hint":"a8–h1 斜線"}}]},{"id":"i5","level":"intermediate","title":"Discovered attack 閃擊","steps":[{"t":"移開前面的棋子，讓後面的棋子發動攻擊，叫 discovered attack。如果露出來的是將軍，移開的棋子幾乎可以為所欲為。Rook 就在 Knight 後面，利用它贏得 Queen。","fen":"4k3/pp3ppp/8/1q6/4N3/8/PP3PPP/4R1K1 w - - 0 1","task":{"k":"line","line":[["Nd6+","Nc3+"]],"hint":"Knight 移到哪裡能攻擊 b5？"}},{"t":"如果移開的棋子也同時將軍，就是 double check。此時對方只有一種應法，是哪一種？","fen":"4k3/pp3ppp/3N4/1q6/8/8/PP3PPP/4R1K1 b - - 0 1","arrows":["e1e8","d6e8"],"task":{"k":"quiz","opts":["擋住","吃掉攻擊者","移動 King"],"a":2,"why":"一步不可能同時擋掉或吃掉兩個攻擊者，只能走 King。"}}]},{"id":"i6","level":"intermediate","title":"Back-rank 底線殺","steps":[{"t":"King 被自己的 Pawn 關在底線時，任何 Rook 或 Queen 到底線都可能是將死。黑方有 Rook 守著，但你的攻擊者比較多。","fen":"r2r2k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1","task":{"k":"line","line":["Rxd8+","Rxd8","Rxd8#"],"hint":"數一數 d8 的攻擊者與防守者","say":["逼對方用最後一個防守者吃回","底線沒人了"]}},{"t":"預防方法是開個透氣孔（luft）。哪一步最自然？","fen":"3r2k1/pp3ppp/8/8/8/8/PP3PPP/2R3K1 w - - 0 1","task":{"k":"quiz","opts":["h3","Kf1","什麼都不用做"],"a":0,"why":"h3 讓 King 有 h2 可逃，同時也不太削弱王翼。中局沒有急事時很值得走。"}}]},{"id":"i7","level":"intermediate","title":"消除防守者","steps":[{"t":"看到一個目標被保護時，問：保護它的是誰？能吃掉、趕走或引開它嗎？這裡 Queen 和 Bishop 瞄準 h7，只有 f6 的 Knight 在守。","fen":"r1bq1rk1/pp2bppp/2n1pn2/6B1/3P4/2NQ1N2/PPB2PPP/R4RK1 w - - 0 1","arrows":["d3h7","f6h7"],"task":{"k":"line","line":["Bxf6","Bxf6","Qxh7#"],"hint":"先處理 f6","say":["防守者消失了","沒人守 h7"]}},{"t":"黑方不該急著吃回。先走 g6 擋住比較好，但白方再走 Bxe7，黑方還是少一隻輕子。重點是：你的走法同時吃子又威脅將死，對方沒辦法兩邊顧。","fen":"r1bq1rk1/pp2bppp/2n1pB2/8/3P4/2NQ1N2/PPB2PPP/R4RK1 b - - 0 1"}]},{"id":"i8","level":"intermediate","title":"基本殺法實戰","steps":[{"t":"雙 Rook 階梯殺：兩隻 Rook 輪流把 King 一列一列往邊緣趕，Rook 被靠近時就橫移到另一側。實際將死它。","fen":"8/8/8/4k3/8/8/8/RR4K1 w - - 0 1","task":{"k":"play","goal":"mate","max":20}},{"t":"K+Q 對 K：先用 Queen 以「Knight 距離」縮小範圍，把 King 逼到邊緣，再把自己的 King 帶過來。小心逼和。","fen":"8/8/8/4k3/8/8/8/3QK3 w - - 0 1","task":{"k":"play","goal":"mate","max":25}},{"t":"K+R 對 K：Rook 切出一條線，King 正面對峙時用 Rook 將軍，逼它後退一列，重複到邊緣。","fen":"8/8/8/4k3/8/8/8/R3K3 w - - 0 1","task":{"k":"play","goal":"mate","max":50}}]},{"id":"i9","level":"intermediate","title":"兩個實用開局","steps":[{"t":"Italian Game：快速出子、瞄準 f7，之後慢慢準備 d4。適合剛開始建立開局庫的人。","fen":"start","task":{"k":"line","line":["e4","e5","Nf3","Nc6","Bc4","Bc5","c3","Nf6","d3"],"hint":"e4 → Nf3 → Bc4 → c3 → d3","say":["佔中央","攻擊 e5","瞄準 f7","準備日後推 d4","穩穩保護 e4，慢慢下"]}},{"t":"Queen's Gambit：用 c4 挑戰 d5。名字叫 gambit，但黑方吃了之後很難守住那個 Pawn。","fen":"start","task":{"k":"line","line":["d4","d5","c4","e6","Nc3","Nf6","Bg5"],"hint":"d4 → c4 → Nc3 → Bg5","say":["佔中央","挑戰 d5","增加對 d5 的壓力","牽制 f6 的 Knight"]}},{"t":"中級階段不用背長變化。記住前 5–6 步和背後的理由就夠了，輸棋通常是因為戰術，不是開局。","fen":"start"}]},{"id":"i10","level":"intermediate","title":"K+P 殘局：Opposition","steps":[{"t":"Opposition（對王）：兩個 King 正面相對、中間隔一格時，輪到走的一方吃虧，因為它得讓路。走一步取得 opposition。","fen":"8/8/4k3/8/8/4K3/4P3/8 w - - 0 1","task":{"k":"line","line":["Ke4"],"hint":"讓兩個 King 之間剛好隔一格"}},{"t":"King 在 Pawn 前面、而且到了第 6 列，就一定贏。把 Pawn 升變。","fen":"4k3/8/4K3/4P3/8/8/8/8 w - - 0 1","task":{"k":"play","goal":"promote","max":15}},{"t":"方形法則：從 Pawn 到升變格畫一個正方形，對方 King 走得進去就追得到。輪到黑方走，追得到嗎？","fen":"8/8/8/P4k2/8/8/8/7K b - - 0 1","marks":["a5","a8","d5","d8"],"task":{"k":"quiz","opts":["追得到","追不到"],"a":1,"why":"正方形是 a5–a8–d8–d5。黑 King 在 f5，一步到不了 d file。"}}]},{"id":"a1","level":"advanced","title":"計算：Checks, Captures, Threats","steps":[{"t":"計算變化時固定順序：先看所有將軍、再看吃子、再看威脅。強制性越高的走法分支越少，越容易算清楚。算到「安靜」的局面才停下來評估。","fen":"rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5"},{"t":"Légal's Mate：Knight 看起來被牽制在 Queen 前，但這是 relative pin。算清楚：如果黑方貪吃 Queen，會怎樣？","fen":"rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5","task":{"k":"line","line":["Nxe5","Bxd1","Bxf7+","Ke7","Nd5#"],"hint":"先吃 e5，Queen 不用救","say":["黑方最好是 dxe5，再 Qxg4 白方多一個 Pawn","Queen 不重要，King 逃不掉","三隻輕子完成將死"]}},{"t":"算棋時最容易漏掉的是什麼？","fen":"rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5","task":{"k":"quiz","opts":["自己的長變化","對方不照你預期吃回的中間著（zwischenzug）","開局理論"],"a":1,"why":"每次以為對方「一定會吃回」時，都再檢查一次他有沒有將軍或更大的威脅。"}}]},{"id":"a2","level":"advanced","title":"Pawn 結構","steps":[{"t":"Isolated queen's pawn：d4 旁邊沒有 Pawn 能保護它。擁有方靠活躍的棋子和 e5、c5 據點進攻，對手則想換子進殘局，並封鎖 d5。","fen":"r1bq1rk1/pp2bppp/2n1pn2/8/3P4/2NB1N2/PP3PPP/R1BQ1RK1 w - - 0 1","marks":["d4","d5"]},{"t":"面對對手的 IQP，下列哪個計畫比較合理？","fen":"r1bq1rk1/pp2bppp/2n1pn2/8/3P4/2NB1N2/PP3PPP/R1BQ1RK1 b - - 0 1","marks":["d5"],"task":{"k":"quiz","opts":["多換輕子並封鎖 d5","避免交換、複雜化","馬上推 g5 進攻"],"a":0,"why":"棋子越少，孤兵的弱點越明顯，活躍度的補償也越少。"}},{"t":"Passed pawn 的價值隨著殘局上升。經典突破：三對三的 Pawn，King 都太遠，白先走就能硬造出一個通路兵。","fen":"7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1","task":{"k":"line","line":["b6","axb6","c6","bxc6","a6"],"hint":"中間的先衝","say":["cxb6 的話就 a6！，對稱的道理","再犧牲一個，清空 a file 的路","沒有人追得上了"]}}]},{"id":"a3","level":"advanced","title":"Outpost 與好壞 Bishop","steps":[{"t":"Outpost：對方的 Pawn 再也無法攻擊的前線格子。黑方的 c 和 e Pawn 都過了，d5 永久是洞。把 Knight 放上去。","fen":"r2q1rk1/pp2bppp/3p4/2p1p3/4P3/2NP4/PPP2PPP/R2Q1RK1 w - - 0 1","marks":["d5"],"task":{"k":"line","line":["Nd5"],"hint":"c3 的 Knight 一步就到"}},{"t":"黑方的 e7 Bishop 是好還是壞？","fen":"r2q1rk1/pp2bppp/3p4/2pNp3/4P3/3P4/PPP2PPP/R2Q1RK1 b - - 0 1","marks":["c5","d6","e5"],"task":{"k":"quiz","opts":["好 Bishop","壞 Bishop"],"a":1,"why":"c5、d6、e5 都在深格，和 Bishop 同色，擋住了它自己的路。白方的 Knight 則永久站在中央。"}}]},{"id":"a4","level":"advanced","title":"Open file 與第七列","steps":[{"t":"Rook 要放在 open file（沒有 Pawn 的直線），目的是侵入第七列：同時攻擊 Pawn 並把 King 關在底線。","fen":"r5k1/pp3ppp/8/8/8/7P/PP3PP1/2R3K1 w - - 0 1","task":{"k":"line","line":["Rc7"],"hint":"沿 c file 前進"}},{"t":"兩隻 Rook 都在第七列時威力極大。找出三步將死。","fen":"5rk1/1R3R1p/8/8/8/8/6PP/6K1 w - - 0 1","task":{"k":"line","line":["Rg7+","Kh8","Rxh7+","Kg8","Rbg7#"],"hint":"f7 的 Rook 先到 g7","say":["","再吃一個，又是將軍","第七列的完整威力"]}}]},{"id":"a5","level":"advanced","title":"Lucena：蓋橋","steps":[{"t":"Rook 殘局最重要的贏法。白 King 在升變格上，被困在 Pawn 前。第一步：把黑 King 趕遠一條 file。","fen":"1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1"},{"t":"走完整個流程：趕走 King、Rook 到第 4 列準備、King 走出來躲避將軍、最後用 Rook 擋住。","fen":"1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1","task":{"k":"line","line":["Rd1+","Ke7","Rd4","Ra1","Kc7","Rc1+","Kb6","Rb1+","Kc6","Rc1+","Kb5","Rb1+","Rb4"],"hint":"Rd1+ → Rd4 → Kc7 → Kb6 → Kc6 → Kb5 → Rb4","say":["黑 King 被切斷","這就是「橋」的材料","King 出來","繼續走近自己的 Rook","一邊躲將軍、一邊看住 b7","到達第 5 列","橋搭好了，將軍結束，Pawn 必升變"]}}]},{"id":"a6","level":"advanced","title":"Philidor：守和","steps":[{"t":"同樣是 R+P 對 R，防守方也有必會的技巧：King 站在升變格前，Rook 守住第 6 列，不讓對方 King 前進。只要 Pawn 還沒到第 6 列，就在第 6 列橫向等待。","fen":"4k3/R7/6r1/3KP3/8/8/8/8 b - - 0 1","marks":["a6","b6","c6","d6","e6","f6","h6"]},{"t":"白方剛把 Pawn 推到 e6，King 失去了躲避的地方。你是黑方，現在 Rook 該去哪？","fen":"4k3/R7/4P1r1/3K4/8/8/8/8 b - - 0 1","task":{"k":"line","line":["Rg1","Kd6","Rd1+"],"hint":"退到最遠，從後方將軍","say":["離 King 越遠越好","無限將軍，白方躲不掉，和棋"]}}]},{"id":"a7","level":"advanced","title":"Greek gift 犧牲","steps":[{"t":"Bxh7+ 是最經典的攻王犧牲。條件：Bishop 在 b1–h7 斜線、Knight 能到 g5、Queen 能到 h5、而且 f6 沒有黑方 Knight 防守。","fen":"rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 7","arrows":["d3h7","f3g5","d1h5"]},{"t":"執行它。","fen":"rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 7","task":{"k":"line","line":["Bxh7+","Kxh7","Ng5+","Kg8","Qh5"],"hint":"Bishop → Knight → Queen","say":["把 King 拉出來","Kg6 或 Kh6 也都有危險，實戰要逐一算清楚","威脅 Qh7#。黑方只能用 Queen 換掉 g5 的 Knight，子力大虧"]}},{"t":"黑方 Knight 如果在 f6 而不是 d7，這個犧牲通常會失敗。為什麼？","fen":"rnbq1rk1/ppp2ppp/4pn2/3p4/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 7","task":{"k":"quiz","opts":["它守住 h7 和 h5","它攻擊 d3","它保護 b4"],"a":0,"why":"f6 的 Knight 可以直接吃回 h7，也不讓 Queen 到 h5。"}}]},{"id":"a8","level":"advanced","title":"Smothered mate 悶殺","steps":[{"t":"King 被自己的棋子完全包圍，Knight 一將就死。關鍵是犧牲 Queen，強迫 Rook 把最後的出口堵住。","fen":"r5k1/5Npp/8/8/8/1Q6/6PP/6K1 w - - 0 1","task":{"k":"line","line":["Nh6+","Kh8","Qg8+","Rxg8","Nf7#"],"hint":"先用 Knight 做 double check","say":["double check，只能走 King","犧牲 Queen，Rook 必須吃","悶殺"]}},{"t":"第一步之後如果黑方走 Kf8 而不是 Kh8，怎麼收尾？","fen":"r4k2/6pp/7N/8/8/1Q6/6PP/6K1 w - - 0 1","task":{"k":"line","line":["Qf7#"],"hint":"Knight 保護著 f7"}}]},{"id":"a9","level":"advanced","title":"Zugzwang","steps":[{"t":"Zugzwang：輪到你走反而是壞事，因為任何走法都會讓局面變差。西洋棋不能 pass，所以這在殘局是真正的武器。輪到誰走，結果會如何？","fen":"8/8/8/2Kp4/3Pk3/8/8/8 w - - 0 1","task":{"k":"quiz","opts":["輪到誰走，誰就輸","白方必勝","必和"],"a":0,"why":"先動的 King 必須放棄保護自己的 Pawn，對方吃掉後就能護送另一個升變。這叫 trébuchet。"}},{"t":"利用 zugzwang 取勝：讓黑方不得不讓路。白方先走，贏下這個殘局。","fen":"8/8/4k3/8/8/4K3/4P3/8 w - - 0 1","task":{"k":"play","goal":"promote","max":25}}]},{"id":"a10","level":"advanced","title":"開局庫：Ruy Lopez 與 Najdorf","steps":[{"t":"Ruy Lopez：對 c6 的 Knight 施壓，間接爭奪 e5，之後用 c3、d4 建立中央。","fen":"start","task":{"k":"line","line":["e4","e5","Nf3","Nc6","Bb5","a6","Ba4","Nf6","O-O"],"hint":"e4 → Nf3 → Bb5 → Ba4 → O-O","say":["","","對守 e5 的 Knight 施壓","保留壓力","e4 暫時不用保護：Nxe4 之後有 Re1 或 d4 拿回來"]}},{"t":"你執黑：Sicilian Najdorf。用 c Pawn 換白方中央的 d Pawn，取得半開放的 c file 與不平衡局面。","fen":"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1","task":{"k":"line","line":["c5","Nf3","d6","d4","cxd4","Nxd4","Nf6","Nc3","a6"],"hint":"c5 → d6 → cxd4 → Nf6 → a6","say":["不讓白方輕鬆拿下 d4","控制 e5","用側翼 Pawn 換中央 Pawn","攻擊 e4，逼 Nc3 擋住 c Pawn","控制 b5，準備 e5 或 b5"]}},{"t":"進階階段的練習比例建議：戰術與計算為主，其次是自己的對局檢討，再來是殘局，最後才是開局。每盤輸棋找出第一個決定性的失誤，並寫下當時漏看了什麼。","fen":"start"}]}],"puzzles":[{"level":"beginner","theme":"hang","fen":"r3r3/p2k1pp1/3P3p/P1b3P1/7P/8/1B6/RKR5 w - - 2 33","line":["Rxc5"],"target":"c5","id":"p1"},{"level":"beginner","theme":"hang","fen":"r1b1k3/1ppqn3/5p2/1P1p1p2/1P1P1PRp/2PQ4/4P2P/2R1KB2 b q - 0 24","line":["fxg4"],"target":"g4","id":"p2"},{"level":"beginner","theme":"hang","fen":"2kr4/4n3/2p5/1p1pP1b1/pP3pp1/P4N2/RBB2P1r/3KR3 b - - 0 32","line":["gxf3"],"target":"f3","id":"p3"},{"level":"beginner","theme":"hang","fen":"2kr1b1r/5ppp/2p5/p3pn2/1p2N2P/1P2B1PR/P1P1N3/R3K3 b Q - 0 19","line":["Nxe3"],"target":"e3","id":"p4"},{"level":"beginner","theme":"hang","fen":"4kr2/5p1p/4p2P/p1pn4/P5P1/1R6/2b1N3/4KB1R b K - 0 29","line":["Bxb3"],"target":"b3","id":"p5"},{"level":"beginner","theme":"hang","fen":"4k3/5r1p/4pp1P/p1pB4/b5PR/6N1/8/4K3 b - - 0 33","line":["exd5"],"target":"d5","id":"p6"},{"level":"beginner","theme":"m1","fen":"2k5/Q7/pp1p4/3bqP2/P4B2/2P4P/1P3b1K/R7 b - - 10 37","line":["Qxf4#"],"id":"p7"},{"level":"beginner","theme":"m1","fen":"2k4N/2p5/p3Pp1q/1p5p/7P/2P2nP1/P1P1R3/RKBr4 b - - 2 29","line":["Qxc1#"],"id":"p8"},{"level":"beginner","theme":"m1","fen":"rk6/1r1b2b1/3N1np1/3n1p2/p2PpP1p/P3P2P/3BB1P1/1R1K1R2 w - - 0 29","line":["Rxb7#"],"id":"p9"},{"level":"beginner","theme":"m1","fen":"4r1k1/2R5/4p1N1/2P1B3/3P4/8/r4P2/4K3 w - - 20 54","line":["Rg7#"],"id":"p10"},{"level":"beginner","theme":"m1","fen":"r2q3R/1p2n1k1/4Q3/p1Bp1p2/P3pPp1/1PR5/2P2P2/4K3 w - - 3 46","line":["Bd4#"],"id":"p11"},{"level":"beginner","theme":"m1","fen":"2k5/p7/P1p5/8/3PP3/2P1KPP1/1r1R4/2q5 b - - 5 51","line":["Qxd2#"],"id":"p12"},{"level":"intermediate","theme":"m2","fen":"2r3k1/pq1b2pp/4p2P/5p2/p2P1QB1/6R1/K7/8 b - - 6 44","line":["Rc2+","Ka1","Qb2#"],"id":"p13"},{"level":"intermediate","theme":"m2","fen":"4k1r1/3b1n1p/8/Q2p1p2/1r3P2/3Bq3/2PR4/2KR2r1 b - - 1 38","line":["Rxd1+","Kxd1","Rb1#"],"id":"p14"},{"level":"intermediate","theme":"m2","fen":"3r3k/p2b1rp1/3p3P/qp1PppQ1/2p1P2R/P1N2BP1/1PP1Nn2/1K6 w - - 1 35","line":["hxg7+","Kg8","Rh8#"],"id":"p15"},{"level":"intermediate","theme":"m2","fen":"2kr3N/2p5/p3Pp1q/1p5p/7P/2P2nP1/PBP1R3/RK6 b - - 0 28","line":["Rd1+","Bc1","Qxc1#"],"id":"p16"},{"level":"intermediate","theme":"m2","fen":"rk6/1prb2b1/3N1np1/3n1p2/p2PpP1p/P3P2P/1Q1BB1P1/1R1K1R2 w - - 4 28","line":["Qxb7+","Rxb7","Rxb7#"],"id":"p17"},{"level":"intermediate","theme":"fork","fen":"2kr3r/Qpp4p/2bb2p1/4pp2/7P/2N5/PPPK2P1/R4B1R b - - 0 21","line":["Bc5+","Ke1","Bxa7"],"targets":["a7","d2"],"gain":900,"id":"p18"},{"level":"intermediate","theme":"m2","fen":"8/5Q2/6pk/pK2Pp1p/p2P2qP/2R5/P1Pn4/8 w - - 17 45","line":["Qf8+","Kh7","Rc7#"],"id":"p19"},{"level":"intermediate","theme":"fork","fen":"2r1kb1r/4qpp1/p2pb3/7p/PPp1P2n/2Q1BN2/2P2PPP/R3R2K w k - 8 20","line":["Bg5","f6","Bxh4"],"targets":["e7","h4"],"gain":320,"id":"p20"},{"level":"intermediate","theme":"fork","fen":"r1bqk2r/pppn1ppp/3bpn2/3p4/3PP2P/2N2N2/PPP2PP1/R1BQKB1R w KQkq - 1 6","line":["e5","Be7","exf6"],"targets":["d6","f6"],"gain":320,"id":"p21"},{"level":"intermediate","theme":"fork","fen":"r3r3/2pk1ppp/8/8/3nP3/4K3/PP6/R3Q3 b - - 0 26","line":["Nc2+","Kd3","Nxe1+"],"targets":["e1","a1","e3"],"gain":900,"id":"p22"},{"level":"intermediate","theme":"fork","fen":"1r1q1rk1/1p2ppbp/p1p1b1p1/n2p4/PPPPn1P1/N3P2P/Q2NBP2/R1B2RK1 b - b3 0 17","line":["Nc3","Qc2","Nxe2+"],"targets":["e2","a2"],"gain":330,"id":"p23"},{"level":"intermediate","theme":"fork","fen":"Qn3k2/3b3r/1p4p1/pp3p2/3P3p/P3P1qP/3BB3/R1N2K1R b - - 0 28","line":["Bc6","Qxc6","Nxc6"],"targets":["a8","h1"],"gain":570,"id":"p24"},{"level":"advanced","theme":"deep","fen":"3R4/8/5p1p/8/4k1P1/4r2P/5K2/8 w - - 4 48","line":["Re8+","Kf4","Rxe3"],"gain":500,"id":"p25"},{"level":"advanced","theme":"deep","fen":"2kr4/8/2p5/1pBpPnb1/pP3p2/P4B2/R4P1r/2K1R3 w - - 1 41","line":["Bg4","Kc7","Bxf5"],"gain":320,"id":"p26"},{"level":"advanced","theme":"m3","fen":"6kr/p2Qbrpp/3p4/8/1P6/6PP/P2qN3/R4R1K w - - 0 28","line":["Qe8+","Rf8","Rxf8+","Bxf8","Qe6#"],"id":"p27"},{"level":"advanced","theme":"deep","fen":"r2Q1bkr/8/p7/P3p3/1pp1q1b1/4P1P1/1PP4P/2RNR1K1 w - - 6 29","line":["Qg5+","Bg7","Nf2","Qf5","Qxg4"],"gain":330,"id":"p28"},{"level":"advanced","theme":"deep","fen":"1N4k1/2P2R2/8/1P4q1/2PPpp2/8/4KPP1/3Q3r b - - 2 34","line":["Qg4+","Kd2","Rxd1+"],"gain":900,"id":"p29"},{"level":"advanced","theme":"deep","fen":"r1b1kb1r/pppnp1pp/8/4pp2/2P3qP/4P3/PP1N1PP1/1RBQKB1R w Kkq - 1 11","line":["Be2","Qxg2","Bf3","Qxh1+","Bxh1"],"gain":300,"id":"p30"},{"level":"advanced","theme":"deep","fen":"4kb1r/3bp1pp/1Pp5/4n3/1B1Np1pP/4P3/r4PP1/2R1KB1R w Kk - 2 20","line":["b7","Kf7","b8=Q"],"gain":800,"id":"p31"},{"level":"advanced","theme":"m3","fen":"4r2k/1PR5/3Bp3/2P5/b2Pp2N/8/1r3P2/4K3 w - - 2 36","line":["Be5+","Kg8","Rg7+","Kh8","Ng6#"],"id":"p32"},{"level":"advanced","theme":"m3","fen":"2r3k1/3n1pp1/1B2b2p/1p1P3P/p5P1/Pq3P2/3K4/3R1Q1R b - - 5 30","line":["Rc2+","Ke1","Qc3+","Rd2","Qxd2#"],"id":"p33"},{"level":"advanced","theme":"m3","fen":"1rk5/p7/P1p5/8/3PP3/2PR1PP1/3K4/1q6 b - - 1 49","line":["Rb2+","Ke3","Qc1+","Rd2","Qxd2#"],"id":"p34"},{"level":"advanced","theme":"m3","fen":"r3r2k/1p5p/2p3pP/4q3/p1BQ4/2P5/P3P3/1K3R1R w - - 1 34","line":["Rf8+","Rxf8","Qxe5+","Rf6","Qxf6#"],"id":"p35"},{"level":"advanced","theme":"m3","fen":"2kr1b1r/p4pp1/1p3n2/8/PPP1pP1q/4P3/1B5P/1Q3K1R b - - 3 24","line":["Rd2","Qe1","Qh3+","Kg1","Qg2#"],"id":"p36"}],"rules":[{"t":"怎麼用這個 app","g":"使用說明","b":["先選等級，照順序上「課程」，再到「練習」解題，最後在「對弈」用同等級的對手下棋。","移動棋子：點棋子再點目的格，或直接拖曳。也可以用鍵盤：方向鍵移動、Enter 選取。","圓點是可以走的格子，圓圈是可以吃的棋子。","進度存在這個瀏覽器裡，換裝置或清除瀏覽資料就會消失。"]},{"t":"目標","g":"基本規則","b":["將死對方的 King。King 不會真的被吃掉：被將軍又無法化解時，棋局就結束。","白方先走，輪流各一步，不能跳過。"]},{"t":"棋盤與擺位","g":"基本規則","fen":"start","b":["右下角是淺色格。","第一排由外到內：Rook、Knight、Bishop，中間是 Queen 與 King。Queen 站自己顏色的格子。"]},{"t":"各棋子走法","g":"基本規則","b":["King：八個方向各一格，不能走進被攻擊的格子。","Queen：直、橫、斜，距離不限。","Rook：直、橫，距離不限。","Bishop：斜線，距離不限。","Knight：L 形（2+1），可以跳過棋子。","Pawn：往前一格，第一次可走兩格；吃子走斜前方一格；不能後退。"]},{"t":"Castling 王車易位","g":"特殊走法","fen":"r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1","b":["King 往 Rook 方向走兩格，Rook 移到 King 的另一側。","條件：兩者都沒動過、中間沒有棋子、King 沒有正被將軍、King 經過與到達的格子沒被攻擊。","Rook 自己被攻擊、或長易位時 b1／b8 被攻擊，都不影響。"]},{"t":"En passant 吃過路兵","g":"特殊走法","fen":"4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2","b":["對方 Pawn 剛走兩格停在你的 Pawn 旁邊時，可以當它只走一格來吃。","只有緊接著的那一步有效。"]},{"t":"Promotion 升變","g":"特殊走法","fen":"7k/P7/8/8/8/8/8/K7 w - - 0 1","b":["Pawn 到最後一列時，同一步內換成 Queen、Rook、Bishop 或 Knight。","不能不換，也不受已被吃掉的棋子限制。偶爾升成 Knight 或 Rook 才是正解（為了將軍或避免逼和）。"]},{"t":"將軍、將死、逼和","g":"勝負與和棋","b":["將軍（check）：必須移開、擋住或吃掉攻擊者。","將死（checkmate）：以上都做不到，立刻輸棋。","逼和（stalemate）：沒被將軍但沒有合法走法，和棋。"]},{"t":"和棋條件","g":"勝負與和棋","b":["自動和棋：逼和、dead position（雙方都不可能將死）、同一局面第 5 次出現、連續 75 回合沒有吃子也沒動 Pawn。","需要提出：同一局面第 3 次出現、連續 50 回合沒有吃子也沒動 Pawn。","雙方同意也可以和棋（部分賽事有限制）。","「同一局面」包括輪走方、易位權與 en passant 可能性都相同，不需要連續出現。"]},{"t":"其他輸棋方式","g":"勝負與和棋","b":["認輸（resign）。","超時：時間用完就輸，除非對方不可能將死你，那就是和棋。"]},{"t":"Touch-move 摸子動子","g":"比賽規矩","b":["碰自己的棋子就要走它，碰對方的就要吃它，前提是有合法走法。","想扶正棋子，先說「I adjust」或「j'adoube」。","易位要先碰 King，每一步只用一隻手。"]},{"t":"棋鐘與非法走法","g":"比賽規矩","b":["走完棋用同一隻手按鐘。","標準賽制下，第一次非法走法：局面復原，對手加 2 分鐘；同一人第二次通常直接判輸。Rapid 與 blitz 的加時不同，以賽事公告為準。","常見賽制：classical、rapid、blitz、bullet。「10+5」表示每人 10 分鐘，每步加 5 秒。"]},{"t":"棋譜記錄","g":"比賽規矩","b":["標準賽制要求自己記下雙方每一步，使用 algebraic notation（SAN）。","先走再記，不能預先寫下下一步。"]},{"t":"SAN 速查","g":"記譜與術語","b":["K Q R B N 代表棋子，Pawn 不寫。","x 吃子、+ 將軍、# 將死、=Q 升變、O-O 短易位、O-O-O 長易位。","Nbd2：b file 的 Knight 到 d2；R1e2：第 1 列的 Rook 到 e2。","! 好棋、? 失誤、!? 有意思、?! 可疑。"]},{"t":"FEN 與 PGN","g":"記譜與術語","b":["FEN：用一行文字描述一個局面，包括棋子、輪走方、易位權、en passant、半回合計數、回合數。","PGN：整盤棋的文字格式，可以貼到其他西洋棋工具分析。"]},{"t":"棋子價值","g":"記譜與術語","b":["Pawn 1、Knight 3、Bishop 3、Rook 5、Queen 9。","一對 Bishop 通常再多約半個 Pawn 的價值。數字只是起點，活躍度與 King 安全可以蓋過它。"]},{"t":"術語表","g":"記譜與術語","b":["File／rank：直線／橫列。","Minor piece：Knight、Bishop；major piece：Rook、Queen。","The exchange：Rook 與輕子的差距。","Fork 雙重攻擊、pin 牽制、skewer 串擊、discovered attack 閃擊。","Passed pawn 通路兵、isolated pawn 孤兵、doubled pawns 疊兵。","Outpost 據點、open file 開放線、luft 透氣孔。","Tempo：一步棋的時間；zugzwang：被迫走壞棋；zwischenzug：中間著。","Gambit：開局棄子換取出子速度或中央。"]}],"lessonsEn":{"b1":{"title":"The board and setup","steps":[{"t":"The board has 64 squares, 8 by 8. Columns are files (a–h) and rows are ranks (1–8). Together they name a square, such as e4. Set the board up so that each player has a light square in the bottom right corner."},{"t":"Tap these three squares in order. You will need coordinates to read any chess notation."},{"t":"Starting position: rooks in the corners, then knights, then bishops, with the queen and king in the middle and eight pawns in front. Memory aid: the queen starts on her own colour, so White's is on light d1 and Black's on dark d8. White moves first, then players alternate one move each. Passing is not allowed."},{"t":"Which square does White's king start on?","opts":["d1","e1","e8"],"why":"The queen takes d1, the square of her own colour, so the king stands next to her on e1."}]},"b2":{"title":"Rook and bishop","steps":[{"t":"The rook moves any distance along files and ranks, and cannot jump over pieces. It captures the same way it moves: it lands on an enemy piece and takes its place. Tap the rook to see where it can go."},{"t":"Collect every star in 3 moves."},{"t":"The bishop moves any distance along diagonals and cannot jump either. That means a bishop stays on one colour for the whole game. Each side has one light-squared and one dark-squared bishop."},{"t":"Collect every star in 3 moves."}]},"b3":{"title":"Queen and king","steps":[{"t":"Queen = rook + bishop. She moves any distance in straight lines or diagonally. She is the strongest piece, which also makes her the one most worth chasing with cheaper pieces."},{"t":"Collect every star in 3 moves."},{"t":"The king moves in all eight directions, but only one square at a time, and never onto an attacked square. Tap the king: the file controlled by the black rook is off limits."},{"t":"Can the two kings stand on adjacent squares?","opts":["Yes","No"],"why":"Stepping next to the enemy king means stepping into its attack, which is illegal."}]},"b4":{"title":"The knight's L-shape","steps":[{"t":"The knight moves in an L: two squares one way, then one square to the side. It is the only piece that can jump over others. It lands on the opposite colour every time it moves."},{"t":"A wall of pawns does not stop it. Jump the g1 knight to f3, one of the most common opening moves.","hint":"tap g1, then f3"},{"t":"Collect every star in 4 moves."},{"t":"Challenge: from a1 to h8. The minimum is 6 moves."}]},"b5":{"title":"Pawns and promotion","steps":[{"t":"A pawn moves one square forward. From its starting square it may move two. It never moves backward. Move the e2 pawn two squares.","hint":"tap e2, then e4"},{"t":"The pawn is the only piece that captures differently from how it moves: it goes straight ahead but captures one square diagonally forward. Capture the black pawn.","hint":"d5 is diagonally in front"},{"t":"Two pawns have met head-on. Who can move?","opts":["White's pawn can capture Black's","Neither can move"],"why":"Pawns cannot capture straight ahead. They stay blocked unless there is something to capture diagonally."},{"t":"Promotion: a pawn that reaches the last rank must immediately become a queen, rook, bishop or knight. You can choose any of them, even if you still have your original queen. Promote to a queen.","hint":"move to a8 and choose the queen"}]},"b6":{"title":"Check and three ways out","steps":[{"t":"When the king is attacked it is in check, and you must deal with it at once. There are only three ways: move the king, block the line, or capture the attacker. Checks from knights and pawns cannot be blocked. Here the black rook is giving check."},{"t":"Block the line with your bishop.","hint":"the bishop can reach e3 on the e-file"},{"t":"Same position, but there is something even better: capture the attacker, and win the game.","hint":"look along the a4–e8 diagonal"}]},"b7":{"title":"Checkmate and stalemate","steps":[{"t":"Checkmate: the king is in check and none of the three ways out works. The game ends at once. Black's king is boxed in by its own pawns. Mate in one.","hint":"look at the eighth rank"},{"t":"Stalemate: the player to move is not in check but has no legal move. The game is a draw. It is Black's turn here. What is the result?","opts":["White wins","Draw","Play goes on"],"why":"The king is not in check, but g8, g7 and h7 are all covered, so there is no legal move. This is the classic way to throw away a won game."},{"t":"Avoid stalemate and mate in one. Qf7 would give the draw you just saw.","hint":"give check, do not just surround the king"}]},"b8":{"title":"Castling","steps":[{"t":"Castling is the only move that moves two pieces at once: the king goes two squares towards a rook, and the rook lands on the other side of the king. Castle kingside first: O-O.","hint":"tap the king, then g1"},{"t":"Queenside castling is written O-O-O: the king goes to c1 and the rook to d1.","hint":"tap the king, then c1"},{"t":"All five conditions must hold: the king has not moved, that rook has not moved, nothing stands between them, the king is not in check, and the king does not cross or land on an attacked square. Here the black bishop controls f1, so only one side is possible.","hint":"kingside castling would cross f1"},{"t":"Your king was in check earlier, but you blocked it. Neither king nor rook has moved. Can you still castle later?","opts":["Yes","No"],"why":"What matters is whether the king or rook has moved. Having been in check does not cost you the right. You just cannot castle while in check."}]},"b9":{"title":"En passant","steps":[{"t":"When an enemy pawn moves two squares and lands right beside your pawn, you may capture it as if it had moved only one. You must do it on the very next move or the chance is gone. Black has just played d7–d5. Capture it.","hint":"your pawn lands on d6, and the pawn on d5 is removed"},{"t":"Suppose the black pawn reached d5 in two separate one-square moves. Can you capture en passant?","opts":["Yes","No"],"why":"The opponent's last move must have been a two-square advance."}]},"b10":{"title":"Draws and etiquette","steps":[{"t":"A game is drawn by stalemate, by agreement, when the same position occurs three times (you must claim it), after 50 moves each with no pawn move or capture (also claimed), or when neither side can possibly give mate (a dead position). If nobody claims, five repetitions or 75 moves end the game automatically."},{"t":"White has an extra bishop. What is the result?","opts":["White can win","Draw"],"why":"King and bishop cannot mate a lone king, and neither can king and knight. It is an immediate draw."},{"t":"Serious games use touch-move: touch your own piece and you must move it, touch an enemy piece and you must capture it, if that is legal. To straighten a piece, first say \"I adjust\" or \"j'adoube\". When castling, move the king first and use only one hand."},{"t":"You want to castle kingside on a real board. Which piece do you touch first?","opts":["The rook","The king","Either"],"why":"Under FIDE rules, if you deliberately touch the rook first and then the king, you may not castle on that side on this move. Touch-move makes you move the rook."}]},"b11":{"title":"Piece values and trades","steps":[{"t":"Common values: pawn 1, knight 3, bishop 3, rook 5, queen 9. The king is priceless. These are rules of thumb, not rules of the game, but they are good enough to judge most trades."},{"t":"You trade your knight for a rook. Is that a good deal?","opts":["Yes, you gain about 2 points","No","It is even"],"why":"5 − 3 = 2. This is called winning the exchange."},{"t":"Before every move ask which pieces are undefended. Your queen can capture several things here, but only one is a whole piece for free.","hint":"h6 and e6 are defended. What about c3?"}]},"b12":{"title":"How to start your first game","steps":[{"t":"Four opening goals: take the centre with pawns, bring out knights and bishops, castle early, and do not rush your queen out. Try it once, starting with e4.","hint":"e4 → Nf3 → Bc4 → O-O","say":["takes the centre and opens lines for the bishop and queen","develops a knight and attacks e5","the bishop aims at the weak f7 square","the king is safe and the rook joins in"]},{"t":"The trap beginners fall for most: White aims bishop and queen at f7 and threatens mate next move. You are Black. Find a move that stops it.","hint":"block the queen's line, or add a defender to f7"},{"t":"Checklist before every move: What did my opponent's last move threaten? Is any of my pieces attacked? Does my move give something away? These three questions prevent most beginner mistakes. Now go to Play and try a game against the beginner opponent."}]},"i1":{"title":"Reading notation (SAN)","steps":[{"t":"SAN is a piece letter plus the destination square. The letters are K, Q, R, B and N; pawns have none. x means a capture, + check, # checkmate, O-O kingside castling, =Q promotion. Play the move Bb5.","hint":"the f1 bishop goes to b5"},{"t":"When two pieces of the same kind can reach a square, add the starting file or rank. Play Rad1, the a-file rook to d1.","hint":"the rook on a1"},{"t":"Pawn captures start with the pawn's file. What does \"exd5\" mean?","opts":["The d5 pawn captures on e4","The e-file pawn captures on d5","A bishop captures on d5"],"why":"A lowercase letter is a file. With no capital letter, the piece is a pawn."},{"t":"Annotation marks: ! good, !! brilliant, ? mistake, ?? blunder, !? interesting, ?! dubious. PGN is a text format for a whole game. FEN is one line of text for a single position. You can copy both from the Play tab."}]},"i2":{"title":"Forks","steps":[{"t":"A fork is one piece attacking two or more targets, so only one can be saved. Knights are best at it, because a queen attacked by a knight cannot hit back. Find the square that attacks both king and queen.","hint":"which square hits both g8 and c8?","say":["the king is in check, so that comes first","wins the queen"]},{"t":"Pawns can fork too, and cheaply, because they hardly mind being traded. Attack the knight and the bishop with one move.","hint":"push one square"},{"t":"How to find forks: spot the undefended pieces and the king, then look for one square that attacks two of them."}]},"i3":{"title":"Pins","steps":[{"t":"In a pin, the attacked piece cannot leave because something more valuable stands behind it. If that is the king it is an absolute pin, and leaving the line is illegal. Pin the queen with your rook.","hint":"queen and king share a file"},{"t":"Does an absolutely pinned piece still control squares? The black knight is pinned. Can White's king go to f3?","opts":["Yes, the knight cannot move anyway","No, f3 still counts as attacked"],"why":"By rule, a piece attacks its squares even when it cannot move there itself."},{"t":"If a queen or another piece stands behind, it is a relative pin: moving is legal but usually costs material. Bg5 against a knight on f6, common in openings, is one example."},{"t":"The standard follow-up to a pin: attack the pinned piece again while it cannot move, ideally with a pawn. The knight on e5 is already stuck.","hint":"which pawn can attack e5?","say":["the knight cannot escape","wins a knight"]}]},"i4":{"title":"Skewers","steps":[{"t":"A skewer is a pin in reverse: the more valuable piece is in front, has to step aside, and the one behind is captured.","hint":"king and queen share a file","say":["the king must leave the e-file","the queen behind it has no defender"]},{"t":"Bishops can do it along diagonals.","hint":"the a8–h1 diagonal"}]},"i5":{"title":"Discovered attacks","steps":[{"t":"In a discovered attack you move one piece and reveal an attack from the piece behind it. If the revealed attack is check, the moving piece can do almost anything it likes. Your rook stands behind the knight. Use that to win the queen.","hint":"where can the knight go to attack b5?"},{"t":"If the moving piece also gives check, it is a double check. Only one kind of reply is possible. Which?","opts":["Blocking","Capturing an attacker","Moving the king"],"why":"One move cannot block or capture two attackers at once, so the king has to move."}]},"i6":{"title":"Back-rank mates","steps":[{"t":"When a king is shut in by its own pawns, any rook or queen reaching the back rank can be mate. Black has rooks on guard, but you have more attackers.","hint":"count attackers and defenders of d8","say":["forces the last defender to recapture","nobody is left on the back rank"]},{"t":"The cure is an escape square for the king, called luft. Which move is most natural here?","opts":["h3","Kf1","Nothing is needed"],"why":"h3 gives the king h2 and hardly weakens the kingside. It is well worth a move when nothing urgent is going on."}]},"i7":{"title":"Removing the defender","steps":[{"t":"When a target is defended, ask what defends it. Can you capture that piece, chase it off or lure it away? Here queen and bishop aim at h7, and only the f6 knight holds it.","hint":"deal with f6 first","say":["the defender is gone","nothing guards h7"]},{"t":"Black should not rush to recapture. Blocking with g6 first is better, though after Bxe7 Black is still a minor piece down. The point: your move captured something and threatened mate at the same time, and Black cannot answer both."}]},"i8":{"title":"Basic checkmates","steps":[{"t":"The ladder: two rooks take turns pushing the king back one rank at a time. When the king comes close to a rook, slide that rook to the other side. Now deliver the mate."},{"t":"King and queen against king: shrink the king's space by keeping the queen a knight's move away, drive it to the edge, then bring your own king. Watch out for stalemate."},{"t":"King and rook against king: cut the king off with the rook. When the kings face each other, check with the rook to push it back a rank. Repeat until it reaches the edge."}]},"i9":{"title":"Two practical openings","steps":[{"t":"The Italian Game: develop quickly, aim at f7, and prepare d4 at leisure. A good choice for a first opening.","hint":"e4 → Nf3 → Bc4 → c3 → d3","say":["takes the centre","attacks e5","aims at f7","prepares d4 for later","supports e4 and keeps things steady"]},{"t":"The Queen's Gambit: challenge d5 with c4. It is called a gambit, but Black has a hard time keeping the pawn after taking it.","hint":"d4 → c4 → Nc3 → Bg5","say":["takes the centre","challenges d5","adds pressure on d5","pins the f6 knight"]},{"t":"At this level you do not need long variations. Know the first five or six moves and the reasons for them. Games are usually lost to tactics, not openings."}]},"i10":{"title":"King and pawn: the opposition","steps":[{"t":"The opposition: when the kings face each other with one square between them, the side to move is at a disadvantage because it has to give way. Take the opposition.","hint":"leave exactly one square between the kings"},{"t":"With your king in front of the pawn on the sixth rank, you always win. Promote the pawn."},{"t":"Rule of the square: draw a square from the pawn to its promotion square. If the enemy king can step into it, it catches the pawn. Black to move. Can the king catch it?","opts":["Yes","No"],"why":"The square is a5–a8–d8–d5. From f5 the king cannot reach the d-file in one move."}]},"a1":{"title":"Calculation: checks, captures, threats","steps":[{"t":"Calculate in a fixed order: all checks, then captures, then threats. The more forcing a move is, the fewer branches it has and the easier it is to calculate. Stop and evaluate only when the position is quiet."},{"t":"Légal's Mate: the knight looks pinned to the queen, but it is only a relative pin. What happens if Black greedily takes the queen?","hint":"take on e5 first and let the queen go","say":["Black's best is dxe5, when Qxg4 leaves White a pawn up","the queen does not matter, the king cannot escape","three minor pieces give mate"]},{"t":"What is most often missed in calculation?","opts":["Your own long variations","An in-between move (zwischenzug) instead of the expected recapture","Opening theory"],"why":"Whenever you assume the opponent must recapture, check again for a check or a bigger threat."}]},"a2":{"title":"Pawn structure","steps":[{"t":"The isolated queen's pawn: no neighbouring pawn can defend d4. Its owner relies on active pieces and the e5 and c5 outposts to attack. The other side wants trades, an endgame, and a blockade on d5."},{"t":"You are playing against an isolated queen's pawn. Which plan makes more sense?","opts":["Trade minor pieces and blockade d5","Avoid trades and complicate","Attack at once with g5"],"why":"With fewer pieces the weak pawn matters more, and its owner has less activity to compensate."},{"t":"Passed pawns gain value as the endgame nears. A classic breakthrough: three pawns against three, both kings far away. White to move forces a passed pawn.","hint":"push the middle one first","say":["after cxb6 it is a6! by the same logic","another sacrifice clears the a-file","nobody can catch it"]}]},"a3":{"title":"Outposts, good and bad bishops","steps":[{"t":"An outpost is an advanced square that enemy pawns can no longer attack. Black's c- and e-pawns have both gone past, so d5 is a permanent hole. Put the knight there.","hint":"the c3 knight gets there in one move"},{"t":"Is Black's bishop on e7 good or bad?","opts":["Good","Bad"],"why":"c5, d6 and e5 are all dark squares, the bishop's own colour, so they block it. White's knight meanwhile sits in the centre for good."}]},"a4":{"title":"Open files and the seventh rank","steps":[{"t":"Rooks belong on open files, files with no pawns. The goal is to invade the seventh rank, attacking pawns and trapping the king on the back rank.","hint":"go up the c-file"},{"t":"Two rooks on the seventh rank are devastating. Find mate in three.","hint":"the f7 rook goes to g7 first","say":["","another capture, again with check","the seventh rank at full power"]}]},"a5":{"title":"Lucena: building a bridge","steps":[{"t":"The most important winning method in rook endings. White's king is on the promotion square, stuck in front of its pawn. Step one: push the black king one file further away."},{"t":"Play the whole sequence: drive the king off, bring the rook to the fourth rank, walk the king out of the checks, and finally block with the rook.","hint":"Rd1+ → Rd4 → Kc7 → Kb6 → Kc6 → Kb5 → Rb4","say":["the black king is cut off","this is what the bridge is built from","the king comes out","keep walking towards your rook","dodges checks while guarding b7","reaches the fifth rank","the bridge is complete: no more checks, and the pawn promotes"]}]},"a6":{"title":"Philidor: holding the draw","steps":[{"t":"In the same rook and pawn against rook ending, the defender has a technique to know. Keep the king in front of the pawn and the rook on the sixth rank, so the enemy king cannot advance. Until the pawn reaches the sixth rank, just shuffle along it."},{"t":"White has just pushed the pawn to e6, and White's king has lost its shelter. You are Black. Where does the rook go?","hint":"go as far back as possible, then check from behind","say":["as far from the king as possible","White cannot escape the checks, so it is a draw"]}]},"a7":{"title":"The Greek gift sacrifice","steps":[{"t":"Bxh7+ is the most famous attacking sacrifice. Conditions: a bishop on the b1–h7 diagonal, a knight that can reach g5, a queen that can reach h5, and no black knight defending from f6."},{"t":"Carry it out.","hint":"bishop → knight → queen","say":["drags the king out","Kg6 and Kh6 are risky too, and need concrete calculation in a real game","threatens Qh7#. Black can only give up the queen for the g5 knight, losing heavily"]},{"t":"If Black's knight were on f6 instead of d7, the sacrifice would usually fail. Why?","opts":["It guards h7 and h5","It attacks d3","It defends b4"],"why":"From f6 the knight can recapture on h7 and keeps the queen out of h5."}]},"a8":{"title":"Smothered mate","steps":[{"t":"When a king is completely surrounded by its own pieces, one knight check is mate. The key is a queen sacrifice that forces the rook to block the last exit.","hint":"start with a double check by the knight","say":["double check, so the king has to move","sacrifices the queen, and the rook must take","smothered mate"]},{"t":"What if Black answers the first move with Kf8 instead of Kh8? Finish it.","hint":"the knight protects f7"}]},"a9":{"title":"Zugzwang","steps":[{"t":"Zugzwang: having to move is a disadvantage, because every move makes things worse. You cannot pass in chess, so this is a real weapon in endings. What happens here, depending on who is to move?","opts":["Whoever has to move loses","White always wins","It is always a draw"],"why":"The first king to move must stop defending its own pawn. The other side takes it and escorts the remaining pawn home. This is called a trébuchet."},{"t":"Win with zugzwang by making Black give way. White moves first and wins this ending."}]},"a10":{"title":"Openings: Ruy Lopez and Najdorf","steps":[{"t":"The Ruy Lopez: pressure the c6 knight, fight indirectly for e5, then build a centre with c3 and d4.","hint":"e4 → Nf3 → Bb5 → Ba4 → O-O","say":["","","pressures the knight that defends e5","keeps the pressure","e4 needs no defence yet: after Nxe4, Re1 or d4 wins the pawn back"]},{"t":"You are Black: the Sicilian Najdorf. Trade your c-pawn for White's central d-pawn to get a half-open c-file and an unbalanced position.","hint":"c5 → d6 → cxd4 → Nf6 → a6","say":["makes d4 harder for White","controls e5","trades a wing pawn for a centre pawn","attacks e4 and provokes Nc3, which blocks the c-pawn","controls b5 and prepares e5 or b5"]},{"t":"Suggested focus at this level: mostly tactics and calculation, then reviewing your own games, then endings, and openings last. After each loss, find the first decisive mistake and write down what you overlooked."}]}},"rulesEn":[{"t":"How to use this app","g":"Using the app","b":["Pick a level, work through Lessons in order, solve positions in Puzzles, then play an opponent of the same level in Play.","To move, tap a piece and then a square, or drag it. A keyboard works too: arrow keys to move around, Enter to select.","Dots mark squares you can move to. Rings mark pieces you can capture.","Progress is stored in this browser. It is lost if you switch devices or clear your browsing data."]},{"t":"The goal","g":"Basic rules","b":["Checkmate the enemy king. The king is never actually captured: the game ends when it is in check and there is no way out.","White moves first. Players alternate one move each and cannot pass."]},{"t":"Board and setup","g":"Basic rules","b":["Each player has a light square in the bottom right corner.","First rank, from the outside in: rook, knight, bishop, with queen and king in the middle. The queen stands on her own colour."]},{"t":"How the pieces move","g":"Basic rules","b":["King: one square in any direction, never onto an attacked square.","Queen: any distance in straight lines or diagonally.","Rook: any distance along files and ranks.","Bishop: any distance diagonally.","Knight: an L-shape (2+1). It can jump over pieces.","Pawn: one square forward, or two on its first move. It captures one square diagonally forward and never moves back."]},{"t":"Castling","g":"Special moves","b":["The king moves two squares towards a rook, and the rook goes to the other side of the king.","Conditions: neither has moved, nothing stands between them, the king is not in check, and it does not cross or land on an attacked square.","It does not matter if the rook itself is attacked, or if b1 or b8 is attacked when castling queenside."]},{"t":"En passant","g":"Special moves","b":["When an enemy pawn has just moved two squares and stands beside your pawn, you may capture it as if it had moved one.","This is allowed only on the very next move."]},{"t":"Promotion","g":"Special moves","b":["A pawn that reaches the last rank becomes a queen, rook, bishop or knight as part of the same move.","You must promote, and the choice does not depend on what has been captured. Now and then a knight or rook is the right choice, to give check or avoid stalemate."]},{"t":"Check, checkmate, stalemate","g":"Winning and drawing","b":["Check: you must move the king, block, or capture the attacker.","Checkmate: none of those is possible. You lose at once.","Stalemate: you are not in check but have no legal move. The game is a draw."]},{"t":"Ways to draw","g":"Winning and drawing","b":["Automatic: stalemate, a dead position (neither side can ever give mate), the same position for the fifth time, or 75 moves by each side with no capture or pawn move.","By claim: the same position for the third time, or 50 moves by each side with no capture or pawn move.","By agreement, although some events restrict this.","\"The same position\" means the same side to move with the same castling and en passant rights. The repetitions need not be consecutive."]},{"t":"Other ways to lose","g":"Winning and drawing","b":["Resigning.","Running out of time, unless your opponent could not possibly mate you. Then it is a draw."]},{"t":"Touch-move","g":"Tournament rules","b":["Touch your own piece and you must move it. Touch an enemy piece and you must capture it. Both apply only if there is a legal way to do so.","To straighten a piece, first say \"I adjust\" or \"j'adoube\".","When castling, touch the king first. Use one hand for each move."]},{"t":"Clocks and illegal moves","g":"Tournament rules","b":["Press the clock with the same hand you moved with.","In standard play, after a first illegal move the position is restored and the opponent gets 2 extra minutes. A second one by the same player normally loses. Penalties differ in rapid and blitz, so check the event rules.","Common time controls: classical, rapid, blitz and bullet. \"10+5\" means 10 minutes each plus 5 seconds per move."]},{"t":"Writing down moves","g":"Tournament rules","b":["In standard play you must record both sides' moves in algebraic notation (SAN).","Make your move first, then write it down. You may not write it in advance."]},{"t":"SAN at a glance","g":"Notation and terms","b":["K Q R B N are the pieces. Pawns have no letter.","x capture, + check, # checkmate, =Q promotion, O-O kingside castling, O-O-O queenside castling.","Nbd2: the b-file knight goes to d2. R1e2: the rook on the first rank goes to e2.","! good, ? mistake, !? interesting, ?! dubious."]},{"t":"FEN and PGN","g":"Notation and terms","b":["FEN describes one position in a line of text: pieces, side to move, castling rights, en passant, half-move clock and move number.","PGN is a text format for a whole game. You can paste it into other chess tools for analysis."]},{"t":"Piece values","g":"Notation and terms","b":["Pawn 1, knight 3, bishop 3, rook 5, queen 9.","A pair of bishops is usually worth about half a pawn extra. The numbers are only a starting point. Activity and king safety can outweigh them."]},{"t":"Glossary","g":"Notation and terms","b":["File: a column. Rank: a row.","Minor pieces: knight and bishop. Major pieces: rook and queen.","The exchange: the difference between a rook and a minor piece.","Fork: one piece attacks several targets. Pin: a piece cannot leave a line. Skewer: a pin in reverse. Discovered attack: moving one piece reveals an attack by another.","Passed pawn: no enemy pawn can stop it. Isolated pawn: no friendly pawn on neighbouring files. Doubled pawns: two on the same file.","Outpost: a square enemy pawns cannot attack. Open file: a file with no pawns. Luft: an escape square for the king.","Tempo: the time of one move. Zugzwang: being forced into a bad move. Zwischenzug: an in-between move.","Gambit: giving up material in the opening for development or the centre."]}]}</script>
+<script id="engine">/* Chess rules engine + small alpha-beta AI. No dependencies.
+   Runs in the browser (global ChessEngine), in a Web Worker, and in Node (module.exports).
+   Squares: 0=a8 ... 7=h8 ... 63=h1. Pieces: P1 N2 B3 R4 Q5 K6, white positive, black negative.
+   Moves are ints: from | to<<6 | promo<<12 | flag<<15  (flag 1=en passant, 2=castle, 3=double push). */
+(function (root) {
+  'use strict';
+  const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  const CH = '.PNBRQK', VAL = [0, 100, 320, 330, 500, 900, 0], MATE = 100000;
+  const name = s => 'abcdefgh'[s & 7] + (8 - (s >> 3));
+  const idx = n => 'abcdefgh'.indexOf(n[0]) + (8 - +n[1]) * 8;
+  const from = m => m & 63, to = m => (m >> 6) & 63, promo = m => (m >> 12) & 7, flag = m => (m >> 15) & 3;
+  const mk = (f, t, p, fl) => f | t << 6 | p << 12 | fl << 15;
+
+  // ---- precomputed tables
+  const KN = [], KG = [], RAY = [], PST = [[], [], [], [], [], [], [], []];
+  const DIR = [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+  for (let s = 0; s < 64; s++) {
+    const x = s & 7, y = s >> 3, ok = (a, b) => a >= 0 && a < 8 && b >= 0 && b < 8;
+    KN[s] = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]].filter(d => ok(x + d[0], y + d[1])).map(d => s + d[0] + d[1] * 8);
+    KG[s] = DIR.filter(d => ok(x + d[0], y + d[1])).map(d => s + d[0] + d[1] * 8);
+    RAY[s] = DIR.map(d => { const r = []; let a = x + d[0], b = y + d[1]; while (ok(a, b)) { r.push(a + b * 8); a += d[0]; b += d[1]; } return r; });
+    const d = Math.abs(2 * x - 7) + Math.abs(2 * y - 7), rk = 7 - y;
+    PST[1][s] = [0, 0, 4, 12, 24, 45, 85, 0][rk] + ((x === 3 || x === 4) ? (rk === 1 ? -18 : rk === 3 ? 16 : rk === 2 ? 4 : 0) : 0);
+    PST[2][s] = 30 - 5 * d - (rk === 0 ? 8 : 0);
+    PST[3][s] = 16 - 2 * d - (rk === 0 ? 8 : 0);
+    PST[4][s] = (rk === 6 ? 18 : 0) + ((x === 3 || x === 4) ? 5 : 0);
+    PST[5][s] = 6 - d;
+    PST[6][s] = rk === 0 ? (x === 6 || x === 2 || x === 1 ? 28 : x === 7 || x === 0 ? 18 : x === 4 ? 0 : -8) : -25 * rk;
+    PST[7][s] = 24 - 4 * d; // king, endgame
+  }
+  const CM = new Array(64).fill(15); CM[60] = 12; CM[63] = 14; CM[56] = 13; CM[4] = 3; CM[7] = 11; CM[0] = 7;
+
+  // ---- FEN
+  function parse(fen) {
+    const p = fen.trim().split(/\s+/), b = new Array(64).fill(0), rows = p[0].split('/');
+    if (rows.length !== 8) throw Error('FEN 需要 8 個 rank');
+    rows.forEach((r, y) => {
+      let x = 0;
+      for (const c of r) {
+        if (/[1-8]/.test(c)) { x += +c; continue; }
+        const k = CH.indexOf(c.toUpperCase());
+        if (k < 1 || x > 7) throw Error('FEN 棋盤欄位無效：' + r);
+        b[y * 8 + x++] = c === c.toUpperCase() ? k : -k;
+      }
+      if (x !== 8) throw Error('FEN 這一列不是 8 格：' + r);
+    });
+    if (p[1] && !/^[wb]$/.test(p[1])) throw Error('FEN 輪走方必須是 w 或 b');
+    let c = 0; const cs = p[2] || '-';
+    if (cs.includes('K') && b[60] === 6 && b[63] === 4) c |= 1;
+    if (cs.includes('Q') && b[60] === 6 && b[56] === 4) c |= 2;
+    if (cs.includes('k') && b[4] === -6 && b[7] === -4) c |= 4;
+    if (cs.includes('q') && b[4] === -6 && b[0] === -4) c |= 8;
+    const t = p[1] === 'b' ? -1 : 1;
+    let ep = /^[a-h][36]$/.test(p[3] || '') ? idx(p[3]) : -1;
+    if (ep >= 0 && (b[ep] || b[ep + 8 * t] !== -t || (ep >> 3) !== (t > 0 ? 2 : 5))) ep = -1;
+    return { b, t, c, ep, h: +p[4] || 0, n: +p[5] || 1, k: [b.indexOf(-6), 0, b.indexOf(6)] };
+  }
+  function board(pos) {
+    let o = '';
+    for (let y = 0; y < 8; y++) {
+      let e = 0;
+      for (let x = 0; x < 8; x++) {
+        const v = pos.b[y * 8 + x];
+        if (!v) { e++; continue; }
+        if (e) { o += e; e = 0; }
+        o += v > 0 ? CH[v] : CH[-v].toLowerCase();
+      }
+      if (e) o += e; if (y < 7) o += '/';
+    }
+    return o;
+  }
+  const rights = c => ((c & 1 ? 'K' : '') + (c & 2 ? 'Q' : '') + (c & 4 ? 'k' : '') + (c & 8 ? 'q' : '')) || '-';
+  const fen = p => `${board(p)} ${p.t > 0 ? 'w' : 'b'} ${rights(p.c)} ${p.ep < 0 ? '-' : name(p.ep)} ${p.h} ${p.n}`;
+  // Repetition key: en passant only counts when the capture is really legal (FIDE 9.2.3).
+  const key = p => `${board(p)} ${p.t} ${p.c} ${p.ep >= 0 && legal(p).some(m => flag(m) === 1) ? p.ep : '-'}`;
+  function validate(f) {
+    let p; try { p = parse(f); } catch (e) { return e.message; }
+    const cnt = v => p.b.filter(x => x === v).length;
+    if (cnt(6) !== 1 || cnt(-6) !== 1) return '雙方必須各有一個 King';
+    if (p.b.some((v, s) => Math.abs(v) === 1 && (s < 8 || s > 55))) return 'Pawn 不能在第 1 或第 8 列';
+    if (attacked(p.b, p.k[1 - p.t], p.t)) return '不輪走的一方正被將軍，局面不合法';
+    return '';
+  }
+
+  // ---- move generation
+  function attacked(b, s, by) {
+    if (s < 0) return false;
+    const x = s & 7, y = s >> 3, py = y + by; // white pawns attack upward (toward index 0)
+    if (py >= 0 && py < 8) { if (x > 0 && b[py * 8 + x - 1] === by) return true; if (x < 7 && b[py * 8 + x + 1] === by) return true; }
+    for (const q of KN[s]) if (b[q] === 2 * by) return true;
+    for (const q of KG[s]) if (b[q] === 6 * by) return true;
+    for (let d = 0; d < 8; d++) for (const q of RAY[s][d]) {
+      const v = b[q] * by; if (!v) continue;
+      if (v === 5 || v === (d < 4 ? 4 : 3)) return true; break;
+    }
+    return false;
+  }
+  const inCheck = p => attacked(p.b, p.k[1 + p.t], -p.t);
+  function pseudo(p, capsOnly) {
+    const { b, t } = p, out = [];
+    const pawn = (f, q, fl) => { if (q < 8 || q > 55) { out.push(mk(f, q, 5, 0)); if (!capsOnly) out.push(mk(f, q, 4, 0), mk(f, q, 3, 0), mk(f, q, 2, 0)); } else out.push(mk(f, q, 0, fl)); };
+    for (let s = 0; s < 64; s++) {
+      const v = b[s] * t; if (v <= 0) continue;
+      if (v === 1) {
+        const q = s - 8 * t, x = s & 7;
+        if (q < 0 || q > 63) continue;
+        if (!b[q] && (!capsOnly || q < 8 || q > 55)) { pawn(s, q, 0); if (!capsOnly && (s >> 3) === (t > 0 ? 6 : 1) && !b[q - 8 * t]) out.push(mk(s, q - 8 * t, 0, 3)); }
+        if (x > 0) { if (b[q - 1] * t < 0) pawn(s, q - 1, 0); else if (q - 1 === p.ep) pawn(s, q - 1, 1); }
+        if (x < 7) { if (b[q + 1] * t < 0) pawn(s, q + 1, 0); else if (q + 1 === p.ep) pawn(s, q + 1, 1); }
+      } else if (v === 2 || v === 6) {
+        for (const q of (v === 2 ? KN : KG)[s]) { const w = b[q] * t; if (w < 0 || (!w && !capsOnly)) out.push(mk(s, q, 0, 0)); }
+        if (v === 6 && !capsOnly && s === (t > 0 ? 60 : 4)) {
+          const r = t > 0 ? p.c & 3 : p.c >> 2;
+          if (r && !attacked(b, s, -t)) {
+            if (r & 1 && !b[s + 1] && !b[s + 2] && !attacked(b, s + 1, -t)) out.push(mk(s, s + 2, 0, 2));
+            if (r & 2 && !b[s - 1] && !b[s - 2] && !b[s - 3] && !attacked(b, s - 1, -t)) out.push(mk(s, s - 2, 0, 2));
+          }
+        }
+      } else for (let d = v === 3 ? 4 : 0; d < (v === 4 ? 4 : 8); d++) for (const q of RAY[s][d]) {
+        const w = b[q] * t; if (w > 0) break;
+        if (w < 0 || !capsOnly) out.push(mk(s, q, 0, 0)); if (w) break;
+      }
+    }
+    return out;
+  }
+  function make(p, m) {
+    const { b, t } = p, f = m & 63, q = (m >> 6) & 63, pr = (m >> 12) & 7, fl = m >> 15, v = b[f];
+    const u = [m, b[q], p.c, p.ep, p.h];
+    p.h = (v === t || b[q]) ? 0 : p.h + 1;
+    b[q] = pr ? pr * t : v; b[f] = 0;
+    if (v === 6 * t) p.k[1 + t] = q;
+    if (fl === 1) b[q + 8 * t] = 0;
+    else if (fl === 2) { if (q > f) { b[q - 1] = b[q + 1]; b[q + 1] = 0; } else { b[q + 1] = b[q - 2]; b[q - 2] = 0; } }
+    p.ep = fl === 3 ? q + 8 * t : -1; p.c &= CM[f] & CM[q];
+    if (t < 0) p.n++; p.t = -t; return u;
+  }
+  function unmake(p, u) {
+    const m = u[0], f = m & 63, q = (m >> 6) & 63, fl = m >> 15, t = p.t = -p.t, b = p.b;
+    if (t < 0) p.n--;
+    b[f] = (m >> 12) & 7 ? t : b[q]; b[q] = u[1]; p.c = u[2]; p.ep = u[3]; p.h = u[4];
+    if (b[f] === 6 * t) p.k[1 + t] = f;
+    if (fl === 1) b[q + 8 * t] = -t;
+    else if (fl === 2) { if (q > f) { b[q + 1] = b[q - 1]; b[q - 1] = 0; } else { b[q - 2] = b[q + 1]; b[q + 1] = 0; } }
+  }
+  const safe = p => !attacked(p.b, p.k[1 - p.t], p.t); // the side that just moved is not in check
+  function legal(p) { return pseudo(p).filter(m => { const u = make(p, m), ok = safe(p); unmake(p, u); return ok; }); }
+  const after = (p, m) => { const q = { ...p, b: p.b.slice(), k: p.k.slice() }; make(q, m); return q; };
+  function perft(p, d) { if (!d) return 1; let n = 0; for (const m of pseudo(p)) { const u = make(p, m); if (safe(p)) n += perft(p, d - 1); unmake(p, u); } return n; }
+
+  // ---- notation
+  const uci = m => name(from(m)) + name(to(m)) + (promo(m) ? CH[promo(m)].toLowerCase() : '');
+  function san(p, m) {
+    const f = from(m), q = to(m), v = Math.abs(p.b[f]); let s;
+    if (flag(m) === 2) s = q > f ? 'O-O' : 'O-O-O';
+    else {
+      const cap = p.b[q] || flag(m) === 1;
+      if (v === 1) s = (cap ? name(f)[0] + 'x' : '') + name(q) + (promo(m) ? '=' + CH[promo(m)] : '');
+      else {
+        const o = legal(p).filter(z => to(z) === q && from(z) !== f && p.b[from(z)] === p.b[f]).map(from);
+        const dis = !o.length ? '' : !o.some(z => (z & 7) === (f & 7)) ? name(f)[0] : !o.some(z => z >> 3 === f >> 3) ? name(f)[1] : name(f);
+        s = CH[v] + dis + (cap ? 'x' : '') + name(q);
+      }
+    }
+    const a = after(p, m); return s + (inCheck(a) ? (legal(a).length ? '+' : '#') : '');
+  }
+  function find(p, text) { // accepts SAN or UCI
+    const c = s => s.replace(/[+#!?]/g, '').replace(/0/g, 'O'), L = legal(p);
+    return L.find(m => uci(m) === text) ?? L.find(m => c(san(p, m)) === c(text));
+  }
+
+  // ---- game state
+  function insufficient(p) {
+    const w = []; let ok = true;
+    p.b.forEach((v, s) => { const a = Math.abs(v); if (!a || a === 6) return; if (a === 1 || a > 3) ok = false; w.push([a, (s + (s >> 3)) & 1]); });
+    return ok && (w.length < 2 || w.every(z => z[0] === 3 && z[1] === w[0][1]));
+  }
+  /** keys = repetition keys of every position so far, current one included */
+  function status(p, keys) {
+    const moves = legal(p).length, check = inCheck(p), rep = keys ? keys.filter(k => k === keys[keys.length - 1]).length : 1;
+    if (!moves) return check ? { over: true, type: 'checkmate', winner: -p.t, check } : { over: true, type: 'stalemate', winner: 0 };
+    if (insufficient(p)) return { over: true, type: 'insufficient', winner: 0 };
+    if (rep >= 5) return { over: true, type: 'fivefold', winner: 0 };
+    if (p.h >= 150) return { over: true, type: '75move', winner: 0 };
+    return { over: false, check, claim: rep >= 3 ? 'threefold' : p.h >= 100 ? '50move' : '' };
+  }
+
+  // ---- evaluation and search
+  function evaluate(p) {
+    let s = 0, np = 0, wk = 0, bk = 0, wb = 0, bb = 0, wm = 0, bm = 0; const b = p.b;
+    for (let i = 0; i < 64; i++) {
+      const v = b[i]; if (!v) continue;
+      if (v > 0) { if (v === 6) wk = i; else { s += VAL[v] + PST[v][i]; wm += VAL[v]; if (v > 1) np += VAL[v]; if (v === 3) wb++; } }
+      else { if (v === -6) bk = i; else { s -= VAL[-v] + PST[-v][i ^ 56]; bm += VAL[-v]; if (v < -1) np += VAL[-v]; if (v === -3) bb++; } }
+    }
+    const e = Math.max(0, Math.min(1, (3400 - np) / 2400));
+    s += (PST[6][wk] - PST[6][bk ^ 56]) * (1 - e) + (PST[7][wk] - PST[7][bk]) * e;
+    if (wb > 1) s += 30; if (bb > 1) s -= 30;
+    if ((!bm && wm >= 500) || (!wm && bm >= 500)) { // mop-up: drive the bare king to the edge
+      const L = bm ? wk : bk, dist = Math.abs((wk & 7) - (bk & 7)) + Math.abs((wk >> 3) - (bk >> 3)), cd = Math.abs(2 * (L & 7) - 7) + Math.abs(2 * (L >> 3) - 7);
+      s += (bm ? -1 : 1) * (cd * 12 + (14 - dist) * 8);
+    }
+    return s * p.t;
+  }
+  const STOP = {};
+  function analyze(f, opt) {
+    const o = Object.assign({ time: 800, depth: 20, noise: 0, avoid: null }, opt), p = parse(f), end = Date.now() + o.time;
+    let nodes = 0; const kill = [], hist = new Int32Array(4096);
+    const order = (L, ply, first) => {
+      const sc = L.map(m => { if (m === first) return 1e9; const c = p.b[(m >> 6) & 63]; return c ? 1e6 + VAL[Math.abs(c)] * 10 - VAL[Math.abs(p.b[m & 63])] : (m >> 12) & 7 ? 9e5 : kill[ply] === m ? 8e5 : hist[m & 4095]; });
+      return L.map((m, i) => i).sort((a, b) => sc[b] - sc[a]).map(i => L[i]);
+    };
+    const tick = () => { if (!(++nodes & 1023) && Date.now() > end) throw STOP; };
+    function q(a, B, ply) {
+      tick(); const e = evaluate(p); if (e >= B || ply > 40) return e; if (e > a) a = e;
+      for (const m of order(pseudo(p, true), 99)) {
+        const u = make(p, m); if (!safe(p)) { unmake(p, u); continue; }
+        let v; try { v = -q(-B, -a, ply + 1); } finally { unmake(p, u); }
+        if (v >= B) return v; if (v > a) a = v;
+      }
+      return a;
+    }
+    function ab(d, a, B, ply, pv) {
+      tick(); pv.length = 0; if (p.h >= 100) return 0;
+      const chk = inCheck(p); if (chk && ply < 24) d++; if (d <= 0) return q(a, B, ply);
+      let n = 0;
+      for (const m of order(pseudo(p), ply)) {
+        const quiet = !p.b[(m >> 6) & 63], u = make(p, m); if (!safe(p)) { unmake(p, u); continue; } n++;
+        const line = []; let v; try { v = -ab(d - 1, -B, -a, ply + 1, line); } finally { unmake(p, u); }
+        if (v > a) { a = v; pv.length = 0; pv.push(m, ...line); }
+        if (a >= B) { if (quiet) { kill[ply] = m; hist[m & 4095] += d * d; } return a; }
+      }
+      return n ? a : chk ? ply - MATE : 0;
+    }
+    let root = legal(p); if (!root.length) return { best: null, score: inCheck(p) ? -MATE : 0, line: [], depth: 0 };
+    let res = { best: root[0], score: 0, line: [root[0]], depth: 0 };
+    try {
+      for (let d = 1; d <= o.depth; d++) {
+        let a = -Infinity, best = null; root = order(root, 0, res.best);
+        for (const m of root) {
+          const u = make(p, m), line = []; let v;
+          try { v = (o.avoid && o.avoid.includes(key(p))) ? 0 : -ab(d - 1, -Infinity, o.noise ? Infinity : -a, 1, line); } finally { unmake(p, u); }
+          if (o.noise && Math.abs(v) < MATE / 2) v += (Math.random() - .5) * 2 * o.noise;
+          if (v > a) { a = v; best = { best: m, score: v, line: [m, ...line], depth: d }; if (!o.noise && d > 1) res = best; }
+        }
+        res = best; if (Math.abs(res.score) > MATE - 100) break;
+      }
+    } catch (e) { if (e !== STOP) throw e; }
+    return res;
+  }
+  /** One-call helper for the worker and CLI: returns readable data, score from the mover's side. */
+  function think(f, opt) {
+    const r = analyze(f, opt); let p = parse(f); const line = [];
+    for (const m of r.line) { line.push(san(p, m)); p = after(p, m); }
+    return { uci: r.best == null ? null : uci(r.best), san: line[0], line, score: Math.round(r.score), depth: r.depth, mate: Math.abs(r.score) > MATE - 100 ? Math.ceil((MATE - Math.abs(r.score)) / 2) : 0 };
+  }
+  const LEVELS = { beginner: { depth: 1, noise: 130, time: 500 }, intermediate: { depth: 2, noise: 35, time: 1200 }, advanced: { depth: 20, noise: 0, time: 1500 } };
+  const api = { START, CH, VAL, MATE, LEVELS, name, idx, from, to, promo, flag, parse, fen, key, validate, attacked, inCheck, legal, after, perft, uci, san, find, insufficient, status, evaluate, analyze, think };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ChessEngine = api;
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script>{
+'use strict';
+const E = ChessEngine, $ = id => document.getElementById(id), C = JSON.parse($('content').textContent);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const LV = [['beginner', '初級', 'Beginner'], ['intermediate', '中級', 'Intermediate'], ['advanced', '高級', 'Advanced']], TABS = [['learn', '課程', 'Lessons'], ['puzzle', '練習', 'Puzzles'], ['play', '對弈', 'Play'], ['rules', '規則', 'Rules']];
+const tr = (zh, en) => S.lang === 'en' ? en : zh, pick = r => tr(r[1], r[2]), lvl = () => pick(LV.find(x => x[0] === S.level));
+// English lessons reuse the positions and moves of the Chinese ones; only the text differs.
+const LES = { zh: C.lessons, en: C.lessons.map(l => ({ ...l, title: C.lessonsEn[l.id].title, steps: l.steps.map((s, i) => { const { t, ...k } = C.lessonsEn[l.id].steps[i]; return { ...s, t, task: s.task && { ...s.task, ...k } }; }) })) };
+const PN = ['', 'Pawn', 'Knight', 'Bishop', 'Rook', 'Queen', 'King'], side = t => t > 0 ? tr('白方', 'White') : tr('黑方', 'Black'), sideS = t => tr(side(t).slice(0, 1), side(t)), fenOf = f => f === 'start' ? E.START : f;
+const KEY = 'chess-coach-v1', calm = matchMedia('(prefers-reduced-motion:reduce)');
+
+// ---------- saved state
+const S = { lang: 'zh', level: 'beginner', tab: 'learn', at: {}, st: {}, solved: {}, pz: {}, q: '', coach: true, game: { start: E.START, moves: [], mode: 'w', end: null } };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* first visit or storage blocked */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* works without storage */ } };
+let run = 0; // changes whenever the view changes, so late timers and engine answers are dropped
+const later = (ms, f) => { const r = run; setTimeout(() => r === run && f(), ms); };
+
+// ---------- engine worker (falls back to the main thread)
+let worker = null, wid = 0; const wait = {};
+try {
+  worker = new Worker(URL.createObjectURL(new Blob([$('engine').textContent + ';onmessage=e=>postMessage({id:e.data.id,r:ChessEngine.think(e.data.fen,e.data.opt)})'], { type: 'text/javascript' })));
+  worker.onmessage = e => { wait[e.data.id]?.[0](e.data.r); delete wait[e.data.id]; };
+  worker.onerror = () => { worker = null; for (const k in wait) { const [r, f, o] = wait[k]; delete wait[k]; r(E.think(f, o)); } };
+} catch (e) { worker = null; }
+const think = (fen, opt) => new Promise(r => { if (!worker) return setTimeout(() => r(E.think(fen, opt)), 30); const id = ++wid; wait[id] = [r, fen, opt]; worker.postMessage({ id, fen, opt }); });
+
+// ---------- board
+const piece = v => `<svg class="pc ${v > 0 ? 'w' : 'b'}" aria-hidden="true"><use href="#p${Math.abs(v)}"/></svg>`;
+class Board {
+  /* o: {pos, flip, last, marks, arrows, stars, mode:'move'|'look'|'tap'|'off', sides:[1,-1], onMove, onTap, anim} */
+  constructor(el) {
+    this.el = document.createElement('div'); this.el.className = 'board'; this.el.setAttribute('role', 'group'); el.append(this.el); this.sel = -1; this.o = {};
+    this.el.addEventListener('pointerdown', e => this.down(e)); this.el.addEventListener('click', e => this.click(e)); this.el.addEventListener('keydown', e => this.keys(e));
+  }
+  set(o) { this.o = o; this.sel = -1; this.draw(); if (o.anim && o.last && !calm.matches) this.slide(o.last); }
+  can(s) { const v = this.o.pos.b[s]; return v && (this.o.mode === 'look' || (this.o.mode === 'move' && Math.sign(v) === this.o.pos.t && (this.o.sides || [1, -1]).includes(Math.sign(v)))); }
+  dests(s) { if (s < 0) return []; const p = { ...this.o.pos, b: this.o.pos.b.slice(), k: this.o.pos.k.slice() }, t = Math.sign(p.b[s]); if (t !== p.t) { p.t = t; p.ep = -1; } return E.legal(p).filter(m => E.from(m) === s); }
+  draw() {
+    const { pos, flip, last = [], marks = [], arrows = [], stars = [], mode } = this.o, ds = this.dests(this.sel).map(E.to), chk = pos.k[1 + pos.t] >= 0 && E.inCheck(pos) ? pos.k[1 + pos.t] : -1;
+    const had = this.el.contains(document.activeElement) ? document.activeElement.dataset.s : null; let h = '';
+    for (let i = 0; i < 64; i++) {
+      const s = flip ? 63 - i : i, x = s & 7, y = s >> 3, v = pos.b[s], n = E.name(s);
+      const c = ['sq', (x + y) & 1 && 'd', last.includes(s) && 'last', s === this.sel && 'sel', marks.includes(n) && 'mark', s === chk && 'chk', ds.includes(s) && 'can', ds.includes(s) && v && 'cap', this.can(s) && mode === 'move' && 'own'].filter(Boolean).join(' ');
+      h += `<button class="${c}" data-s="${s}" tabindex="${mode === 'off' ? -1 : (had ?? (flip ? 3 : 60)) == s ? 0 : -1}" aria-label="${n}${v ? ' ' + sideS(v) + ' ' + PN[Math.abs(v)] : ''}${ds.includes(s) ? tr(' 可走', ' can move here') : ''}">${i % 8 ? '' : `<i class="r">${8 - y}</i>`}${i < 56 ? '' : `<i class="f">${'abcdefgh'[x]}</i>`}${stars.includes(n) ? '<svg class="star" viewBox="0 0 24 24"><path fill="#f2b21b" stroke="#2a1526" stroke-width="1.300" stroke-linejoin="round" d="M12 2l3 6.600 7.200.8-5.400 4.800 1.600 7.100L12 17.600l-6.400 3.700 1.600-7.100L1.800 9.400 9 8.600z"/></svg>' : ''}${v ? piece(v) : ''}</button>`;
+    }
+    const xy = n => { const s = E.idx(n), a = flip ? 63 - s : s; return [(a & 7) + .5, (a >> 3) + .5]; };
+    if (arrows.length) h += `<svg class="arrows" viewBox="0 0 8 8"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.200" markerHeight="3.200" orient="auto"><path d="M0 0L10 5 0 10z" fill="#f2b21b"/></marker></defs>${arrows.map(a => { const [x1, y1] = xy(a.slice(0, 2)), [x2, y2] = xy(a.slice(2)); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f2b21b" stroke-width=".160" opacity=".9" marker-end="url(#ah)"/>`; }).join('')}</svg>`;
+    this.el.setAttribute('aria-label', tr('棋盤', 'Chessboard')); this.el.innerHTML = h; if (had != null) this.el.querySelector(`[data-s="${had}"]`)?.focus({ preventScroll: true });
+  }
+  slide([f, t]) { const q = s => this.el.querySelector(`[data-s="${s}"]`), a = q(f), b = q(t), p = b?.querySelector('.pc'); if (!p) return; b.style.zIndex = 2; p.animate([{ transform: `translate(${a.offsetLeft - b.offsetLeft}px,${a.offsetTop - b.offsetTop}px)` }, { transform: 'none' }], { duration: 180, easing: 'ease-out' }).onfinish = () => { b.style.zIndex = ''; }; }
+  try(f, t) {
+    const ms = this.dests(f).filter(m => E.to(m) === t); if (!ms.length || this.o.mode !== 'move') return false;
+    if (ms.length === 1) { this.sel = -1; this.o.onMove(ms[0]); return true; }
+    const d = document.createElement('div'), c = this.o.pos.t; d.className = 'promo';
+    d.innerHTML = `<b>${tr('升變成', 'Promote to')}</b><div>${[5, 4, 3, 2].map(p => `<button data-p="${p}" aria-label="${PN[p]}">${piece(p * c)}</button>`).join('')}</div>`;
+    d.addEventListener('click', e => { e.stopPropagation(); const p = e.target.closest('[data-p]'); this.sel = -1; if (p) this.o.onMove(ms.find(m => E.promo(m) === +p.dataset.p)); else this.draw(); });
+    this.el.append(d); d.querySelector('button').focus({ preventScroll: true }); return true;
+  }
+  tap(s) {
+    if (this.o.mode === 'tap') return this.o.onTap(s); if (this.o.mode === 'off') return;
+    if (this.sel >= 0 && s !== this.sel && this.try(this.sel, s)) return;
+    this.sel = s !== this.sel && this.can(s) ? s : -1; this.draw();
+  }
+  click(e) { if (this.skip) { this.skip = false; return; } const q = e.target.closest('.sq'); if (q) this.tap(+q.dataset.s); }
+  keys(e) { const d = { ArrowUp: -8, ArrowDown: 8, ArrowLeft: -1, ArrowRight: 1 }[e.key], q = e.target.closest('.sq'); if (!d || !q) return; e.preventDefault(); const L = [...this.el.querySelectorAll('.sq')], i = L.indexOf(q), j = i + d; if (j < 0 || j > 63 || (Math.abs(d) === 1 && i >> 3 !== j >> 3)) return; q.tabIndex = -1; L[j].tabIndex = 0; L[j].focus(); }
+  down(e) {
+    const q = e.target.closest('.sq'); this.skip = false; if (!q || e.button || this.o.mode !== 'move' || !this.can(+q.dataset.s)) return;
+    const s = +q.dataset.s, x0 = e.clientX, y0 = e.clientY, w = q.offsetWidth; let g = null;
+    const move = ev => {
+      if (!g) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 7) return; this.sel = s; this.draw(); g = document.createElement('div'); g.className = 'ghost'; g.style.cssText = `width:${w * 1.2}px;height:${w * 1.2}px`; g.innerHTML = piece(this.o.pos.b[s]); document.body.append(g); const p = this.el.querySelector(`[data-s="${s}"] .pc`); if (p) p.style.opacity = .25; }
+      g.style.left = ev.clientX - w * .6 + 'px'; g.style.top = ev.clientY - w * .6 + 'px';
+    };
+    const end = ev => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); if (!g) return; g.remove(); this.skip = true; setTimeout(() => { this.skip = false; }, 60);
+      const r = this.el.getBoundingClientRect(), cx = Math.floor((ev.clientX - r.left) / r.width * 8), cy = Math.floor((ev.clientY - r.top) / r.height * 8);
+      this.sel = s; if (ev.type === 'pointerup' && cx >= 0 && cx < 8 && cy >= 0 && cy < 8) { const i = cy * 8 + cx, t = this.o.flip ? 63 - i : i; if (t !== s && this.try(s, t)) return; } this.sel = -1; this.draw();
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  }
+}
+const board = new Board($('boardBox'));
+const evalBar = document.createElement('div'); evalBar.className = 'eval'; evalBar.setAttribute('role', 'img'); evalBar.innerHTML = '<b></b>'; evalBar.hidden = true; $('boardBox').append(evalBar);
+
+// ---------- shared UI bits
+const btn = (a, label, o = {}) => `<button class="btn ${o.pri ? 'pri' : ''}" data-a="${a}" ${o.off ? 'disabled' : ''} ${o.on != null ? `aria-pressed="${o.on}"` : ''}>${label}</button>`;
+const note = m => m ? `<div class="msg ${m[1] || ''}">${esc(m[0])}</div>` : '';
+let msg = null; const say = (t, c) => { msg = t ? [t, c] : null; };
+
+// ---------- guided line solver, used by lessons and puzzles
+let T = null; // current task: {pos, i, line, miss, done, last, ...}
+function newTask(fen, line, said, onDone) { const pos = E.parse(fenOf(fen)); T = { pos, me: pos.t, i: 0, line, said, miss: 0, done: false, last: null, hint: [], onDone }; }
+function lineMove(m) {
+  const want = [].concat(T.line[T.i]), s = E.san(T.pos, m), win = want.includes(s) || (T.i === T.line.length - 1 && s.endsWith('#'));
+  if (!win) { T.miss++; say(tr(`${s} 不是這題要的走法。`, `${s} is not the move here. `) + (T.miss > 1 && T.tip ? tr('提示：', 'Hint: ') + T.tip : tr('再試一次。', 'Try again.')), 'bad'); return render(); }
+  T.hint = []; step(m); const c = T.said && T.said[(T.i - 1) / 2]; say(c ? tr(`${s}：${c}`, `${s}: ${c}`) : tr(`${s}，正確。`, `${s} is correct.`), 'good');
+  if (T.i >= T.line.length) { T.done = true; T.onDone(); return render(true); }
+  T.busy = true; render(true); later(650, () => { T.busy = false; step(E.find(T.pos, [].concat(T.line[T.i])[0])); render(true); });
+}
+const step = m => { T.pos = E.after(T.pos, m); T.last = [E.from(m), E.to(m)]; T.i++; };
+const lineBoard = anim => board.set({ pos: T.pos, flip: T.me < 0, last: T.last || [], arrows: T.hint.length ? T.hint : T.i ? [] : T.arrows || [], marks: T.i ? [] : T.marks || [], mode: T.done || T.busy ? 'off' : 'move', sides: [T.me], onMove: lineMove, anim });
+
+// ---------- lessons
+const lessons = () => LES[S.lang === 'en' ? 'en' : 'zh'].filter(l => l.level === S.level), got = l => (S.st[l.id] || []).length, full = l => got(l) >= l.steps.length;
+function where() { const L = lessons(), a = S.at[S.level]; const l = (a && L.find(x => x.id === a[0])) || L.find(x => !full(x)) || L[0]; return [l, Math.min(a && a[0] === l.id ? a[1] : 0, l.steps.length - 1)]; }
+function mark() { const [l, i] = where(), a = S.st[l.id] = S.st[l.id] || []; if (!a.includes(i)) a.push(i); save(); }
+const stepDone = (l, i) => (S.st[l.id] || []).includes(i);
+function openStep(id, i) { run++; S.at[S.level] = [id, i]; save(); say(); T = null; render(); }
+function initStep(s) {
+  const k = s.task || {}; newTask(s.fen, k.line, k.say, mark); Object.assign(T, { tip: k.hint, arrows: s.arrows, marks: s.marks, kind: k.k || 'info', n: 0, left: k.sq ? k.sq.slice() : [], pick: -1 });
+  if (T.kind === 'info') mark();
+}
+function starMove(m) {
+  step(m); T.pos.t = T.me; T.n++; T.left = T.left.filter(q => E.idx(q) !== E.to(m)); const max = where()[0].steps[where()[1]].task.max;
+  if (!T.left.length) { T.done = true; say(tr(`完成，用了 ${T.n} 步。`, `Done in ${T.n} moves.`), 'good'); mark(); }
+  else if (T.n >= max) { say(tr(`${max} 步用完了，還剩 ${T.left.length} 顆星。重來一次。`, `That was ${max} moves. Stars left: ${T.left.length}. Start again.`), 'bad'); T.done = true; T.fail = true; }
+  render(true);
+}
+async function playMove(m) { // practise against the engine from a set position
+  const k = where()[0].steps[where()[1]].task, r = run; if (T.i % 2 === 0) T.n++; T.keys = T.keys || [E.key(T.pos)]; const pr = E.promo(m); step(m); T.keys.push(E.key(T.pos)); T.busy = true;
+  const end = (t, ok) => { T.busy = false; T.done = true; T.fail = !ok; say(t, ok ? 'good' : 'bad'); if (ok) mark(); render(true); };
+  let st = E.status(T.pos, T.keys);
+  if (st.type === 'checkmate') return end(tr(`將死！用了 ${T.n} 步。`, `Checkmate in ${T.n} moves!`), true);
+  if (k.goal === 'promote' && pr >= 4 && !E.legal(T.pos).some(x => E.to(x) === E.to(m)) && !st.over) return end(tr(`升變成功，用了 ${T.n} 步。`, `Promoted in ${T.n} moves.`), true);
+  if (st.over) return end(tr('變成和棋了（逼和、重複局面或子力不足）。重來一次。', 'That is a draw (stalemate, repetition or not enough material). Start again.'), false);
+  render(true); const a = await think(E.fen(T.pos), { time: 350, avoid: null }); if (r !== run) return;
+  step(E.find(T.pos, a.uci)); T.keys.push(E.key(T.pos)); T.busy = false; st = E.status(T.pos, T.keys);
+  if (st.over) return end(tr('變成和棋了，子力被吃掉或局面重複。重來一次。', 'That is a draw: your piece was captured or the position repeated. Start again.'), false);
+  if (k.goal === 'promote' && !T.pos.b.includes(T.me)) return end(tr('Pawn 被吃掉了。重來一次。', 'The pawn was captured. Start again.'), false);
+  if (T.n === k.max) say(tr(`已經 ${k.max} 步了，可以繼續，或重來找更快的方法。`, `${k.max} moves so far. Keep going, or restart and look for a faster way.`)); render(true);
+}
+function viewLearn(anim) {
+  const [l, i] = where(), s = l.steps[i]; if (!T) initStep(s); const k = s.task, fin = stepDone(l, i), lastS = i === l.steps.length - 1, L = lessons(), nx = L[L.indexOf(l) + 1];
+  $('head').innerHTML = `<div class="meta">${tr(`第 ${L.indexOf(l) + 1} 課，步驟 ${i + 1}／${l.steps.length}`, `Lesson ${L.indexOf(l) + 1}, step ${i + 1} of ${l.steps.length}`)}</div><h2>${esc(l.title)}</h2><p>${esc(s.t)}</p>`;
+  let a = '';
+  if (k && k.k === 'quiz') a += `<div class="opts">${k.opts.map((o, j) => btn('opt:' + j, esc(o), { off: T.done, on: T.pick === j ? true : null })).join('')}</div>`;
+  if (k && k.k === 'tap' && !T.done) a += `<div class="msg">${tr('點出', 'Tap')} ${T.left[0]}</div>`; if (k && (k.k === 'stars' || k.k === 'play')) a += `<div class="meta">${tr('已走步數：', 'Moves: ')}${T.n}${k.k === 'stars' ? tr(`，上限 ${k.max}`, ` of ${k.max}`) : ''}</div>`;
+  a += note(msg) + `<div class="row" style="margin-top:10px">${btn('prev', tr('上一步', 'Back'), { off: !i })}${k && k.k !== 'quiz' && k.k !== 'tap' ? btn('again', tr('重來', 'Restart')) : ''}${k && k.hint && !T.done ? btn('tip', tr('提示', 'Hint')) : ''}${lastS ? (nx ? btn('nextL', fin ? tr('下一課', 'Next lesson') : tr('跳到下一課', 'Skip lesson'), { pri: fin }) : fin ? btn('tab:puzzle', tr('去練習', 'Go to puzzles'), { pri: 1 }) : '') : btn('next', fin ? tr('下一步', 'Next') : tr('跳過', 'Skip'), { pri: fin })}</div>`;
+  $('act').innerHTML = a;
+  const d = L.filter(full).length; $('list').innerHTML = `<h3>${tr(`${lvl()}課程，完成 ${d}／${L.length}`, `${lvl()} lessons, ${d} of ${L.length} done`)}</h3><ol class="lessons">${L.map(x => `<li class="${full(x) ? 'ok' : ''}"><button data-a="lesson:${x.id}" aria-current="${x === l}"><span class="tick"></span>${esc(x.title)}<small>${full(x) ? tr('完成', 'Done') : `${got(x)}/${x.steps.length}`}</small></button></li>`).join('')}</ol>`;
+  const base = { pos: T.pos, flip: T.me < 0, last: T.last || [], marks: s.marks, arrows: s.arrows, anim };
+  if (T.kind === 'line') lineBoard(anim);
+  else if (T.kind === 'stars') board.set({ ...base, stars: T.left, mode: T.done ? 'off' : 'move', onMove: starMove });
+  else if (T.kind === 'play') board.set({ ...base, mode: T.done || T.busy ? 'off' : 'move', sides: [T.me], onMove: playMove });
+  else if (T.kind === 'tap') board.set({ ...base, marks: k.sq.filter(q => !T.left.includes(q)), mode: T.done ? 'off' : 'tap', onTap: q => { if (E.name(q) === T.left[0]) { T.left.shift(); say(tr(`${E.name(q)}，正確。`, `${E.name(q)} is correct.`), 'good'); if (!T.left.length) { T.done = true; mark(); } } else say(tr(`那是 ${E.name(q)}，要找的是 ${T.left[0]}。`, `That is ${E.name(q)}. Look for ${T.left[0]}.`), 'bad'); render(); } });
+  else board.set({ ...base, mode: 'look' });
+}
+
+// ---------- puzzles
+const puzzles = () => C.puzzles.filter(p => p.level === S.level);
+const GOAL = { m1: ['一步將死', 'mate in one'], m2: ['兩步將死', 'mate in two'], m3: ['三步將死', 'mate in three'], hang: ['一步賺子', 'win a piece in one'], fork: ['找出雙重攻擊', 'find the fork'], deep: ['找出最佳走法', 'find the best move'] };
+function why(p) {
+  const s = E.parse(p.fen), nm = q => PN[Math.abs(s.b[E.idx(q)])], at = q => tr(`${q} 的 ${nm(q)}`, `the ${nm(q).toLowerCase()} on ${q}`), ln = p.line.join(' ');
+  if (p.theme === 'm1') return tr('每次先檢查所有將軍，就不會漏掉一步殺。', 'Look at every check first and you will not miss a mate in one.');
+  if (p.theme[0] === 'm') return tr(`完整變化：${ln}。每一步都不給對方喘息的機會。`, `Full line: ${ln}. No move gives the opponent time to recover.`);
+  if (p.theme === 'hang') return tr(`${at(p.target)} 沒有保護，可以直接吃。`, `Nothing defends ${at(p.target)}, so you can simply take it.`);
+  if (p.theme === 'fork') return tr(`${p.line[0]} 同時攻擊 ${p.targets.map(at).join('、')}，對方顧不了全部。`, `${p.line[0]} attacks ${p.targets.map(at).join(' and ')} at once, and the opponent cannot save everything.`);
+  return tr(`完整變化：${ln}。第一步不是吃子，先找威脅再收割。`, `Full line: ${ln}. The first move is not a capture: create the threat first, then collect.`);
+}
+function viewPuzzle(anim) {
+  const L = puzzles(), f = L.findIndex(p => !S.solved[p.id]), n = Math.min(S.pz[S.level] ?? Math.max(0, f), L.length - 1), p = L[n];
+  if (!T) { newTask(p.fen, p.line, null, () => { if (!T.peek) S.solved[p.id] = 1; save(); say(why(p), 'good'); }); const f0 = E.from(E.find(T.pos, p.line[0])), n0 = PN[Math.abs(T.pos.b[f0])]; T.tip = tr(`先看 ${E.name(f0)} 的 ${n0}。`, `look at the ${n0.toLowerCase()} on ${E.name(f0)}.`); }
+  $('head').innerHTML = `<div class="meta">${tr(`第 ${n + 1}／${L.length} 題`, `Puzzle ${n + 1} of ${L.length}`)}</div><h2>${tr(`${side(T.me)}走，${GOAL[p.theme][0]}`, `${side(T.me)} to move, ${GOAL[p.theme][1]}`)}</h2>`;
+  $('act').innerHTML = note(msg) + `<div class="row" style="margin-top:10px">${T.done ? btn('again', tr('再解一次', 'Solve again')) : btn('tip', tr('提示', 'Hint')) + btn('peek', tr('看解答', 'Show solution'))}${btn('pz:' + (n + 1) % L.length, T.done ? tr('下一題', 'Next puzzle') : tr('換一題', 'Another one'), { pri: T.done })}</div>`;
+  $('list').innerHTML = `<h3>${tr('已解', 'Solved')} ${L.filter(x => S.solved[x.id]).length}/${L.length}</h3><div class="nums">${L.map((x, i) => `<button data-a="pz:${i}" class="${S.solved[x.id] ? 'ok' : ''}" aria-current="${i === n}" aria-label="${tr(`第 ${i + 1} 題`, `Puzzle ${i + 1}`)}${S.solved[x.id] ? tr('，已解', ', solved') : ''}">${i + 1}</button>`).join('')}</div>`;
+  lineBoard(anim);
+}
+
+// ---------- playground
+let G = null, ed = null, view = null, tip = [], score = 0, thinking = false, flip = null, copied = '';
+function replay() { // rebuild positions from the saved move list
+  let p = E.parse(S.game.start); G = { pos: [p], san: [], keys: [E.key(p)], mv: [] };
+  for (const u of S.game.moves) { const m = E.find(p, u); if (m == null) break; G.san.push(E.san(p, m)); G.mv.push(m); p = E.after(p, m); G.pos.push(p); G.keys.push(E.key(p)); }
+  S.game.moves.length = G.mv.length;
+}
+const cur = () => G.pos[G.pos.length - 1], gst = () => S.game.end ? { over: true, type: S.game.end.type, winner: S.game.end.winner } : E.status(cur(), G.keys), human = () => S.game.mode === 'two' ? [1, -1] : [S.game.mode === 'b' ? -1 : 1];
+const OVER = { checkmate: ['將死', 'by checkmate'], stalemate: ['逼和', 'Draw by stalemate'], insufficient: ['子力不足，和棋', 'Draw: not enough material'], fivefold: ['同一局面五次，和棋', 'Draw: same position five times'], '75move': ['75 回合沒有進展，和棋', 'Draw: 75 moves without progress'], resign: ['認輸', 'by resignation'], draw: ['提和成立，和棋', 'Draw by claim'] };
+function push(u) { S.game.moves.push(u); replay(); tip = []; view = null; save(); }
+async function aiTurn() {
+  if (S.game.mode === 'two' || gst().over || human().includes(cur().t)) return; const r = run; thinking = true; render();
+  const a = await think(E.fen(cur()), { ...E.LEVELS[S.level], avoid: G.keys.slice(0, -1) }); if (r !== run) return; thinking = false; push(a.uci); render(true);
+}
+async function userMove(m) {
+  const before = cur(), r = ++run, u = E.uci(m), s = E.san(before, m); push(u); say(); thinking = false; render(true); const after = cur();
+  if (S.coach) {
+    const over = E.status(after).over; thinking = true; render(); const [a, b] = await Promise.all([think(E.fen(before), { time: 350 }), over ? { score: E.inCheck(after) ? -E.MATE : 0, line: [] } : think(E.fen(after), { time: 350 })]); if (r !== run) return; thinking = false;
+    const cap = x => Math.max(-1500, Math.min(1500, x)), loss = a.uci === u ? 0 : cap(a.score) + cap(b.score); score = -b.score * before.t;
+    if (over) say(E.inCheck(after) ? tr(`${s}，漂亮的收尾。`, `${s}: a fine finish.`) : tr(`${s} 之後變成和棋。`, `${s} leads to a draw.`), 'good');
+    else if (loss < 50) say(tr(`${s}：好棋。`, `${s}: good move. `) + (b.mate && b.score < 0 ? tr(`${b.mate} 步內可以將死。`, `You can force mate within ${b.mate}.`) : ''), 'good');
+    else if (loss < 120) say(tr(`${s}：可以。${a.san} 稍微更好。`, `${s}: fine. ${a.san} is slightly better.`));
+    else say(tr(`${s}：${loss < 280 ? '不夠精確' : '失誤'}。`, `${s}: ${loss < 280 ? 'inaccurate' : 'a mistake'}. `) + (b.line[0] ? tr(`對方可以走 ${b.line[0]}。`, `Your opponent can play ${b.line[0]}. `) : '') + tr(`比較好的是 ${a.san}。`, `${a.san} was better.`), 'bad'); render();
+  }
+  aiTurn();
+}
+const pgn = () => { const st = gst(), res = !st.over ? '*' : st.winner > 0 ? '1-0' : st.winner < 0 ? '0-1' : '1/2-1/2', p0 = G.pos[0]; let o = p0.t < 0 && G.san.length ? `${p0.n}... ` : ''; G.san.forEach((s, i) => { o += (G.pos[i].t > 0 ? `${G.pos[i].n}. ` : '') + s + ' '; }); return (S.game.start === E.START ? '' : `[SetUp "1"]\n[FEN "${S.game.start}"]\n`) + `[Result "${res}"]\n\n${o}${res}`; };
+function newGame(start, mode) { run++; S.game = { start, moves: [], mode, end: null }; ed = null; flip = null; view = null; tip = []; score = 0; thinking = false; say(); replay(); save(); render(); aiTurn(); }
+function viewPlay(anim) {
+  if (ed) return viewEdit(); if (!G) { replay(); later(50, aiTurn); }
+  const st = gst(), n = view ?? G.mv.length, p = G.pos[n], live = n === G.mv.length, fl = flip ?? S.game.mode === 'b', lv = lvl();
+  $('head').innerHTML = `<div class="meta">${S.game.mode === 'two' ? tr('雙人同機', 'Two players') : tr(`你執${S.game.mode === 'b' ? '黑' : '白'}，對手：${lv}`, `You play ${S.game.mode === 'b' ? 'Black' : 'White'}. Opponent: ${lv}`)}</div><h2>${st.over ? (st.winner ? tr(`${side(st.winner)}勝，${OVER[st.type][0]}`, `${side(st.winner)} wins ${OVER[st.type][1]}`) : tr(...OVER[st.type])) : !live ? tr(`回看第 ${n} 手`, `Viewing half-move ${n}`) : thinking ? tr('思考中', 'Thinking') : tr(`輪到${side(cur().t)}${st.check ? '，被將軍' : ''}`, `${side(cur().t)} to move${st.check ? ', in check' : ''}`)}</h2>${note(msg)}`;
+  $('act').innerHTML = `<div class="row">${btn('undo', tr('悔棋', 'Undo'), { off: !G.mv.length })}${btn('hint', tr('提示', 'Hint'), { off: st.over || thinking })}${btn('flip', tr('翻轉', 'Flip'))}${btn('back', '◀', { off: !n }).replace('>◀', ' aria-label="' + tr('上一手', 'Previous move') + '">◀')}${btn('fwd', '▶', { off: live }).replace('>▶', ' aria-label="' + tr('下一手', 'Next move') + '">▶')}${st.claim ? btn('draw', tr('提和', 'Claim draw'), { pri: 1 }) : ''}${st.over || !G.mv.length ? '' : btn('resign', tr('認輸', 'Resign'))}</div>`;
+  let mv = ''; if (G.san.length) { if (G.pos[0].t < 0) mv += `<span>${G.pos[0].n}.</span><span>…</span>`; G.san.forEach((s, i) => { mv += (G.pos[i].t > 0 ? `<span>${G.pos[i].n}.</span>` : '') + `<button data-a="see:${i + 1}" aria-current="${n === i + 1}">${s}</button>`; }); }
+  const keep = $('fen')?.value;
+  $('list').innerHTML = `${mv ? `<h3>${tr('棋譜', 'Moves')}</h3><div class="moves">${mv}</div>` : ''}<h3>${tr('新的一盤', 'New game')}</h3><div class="row">${btn('new:w', tr('執白', 'Play White'), { pri: 1 })}${btn('new:b', tr('執黑', 'Play Black'))}${btn('new:two', tr('雙人', 'Two players'))}${btn('edit', tr('自訂局面', 'Set up position'))}</div><label class="chk"><input type="checkbox" id="coach" ${S.coach ? 'checked' : ''}>${tr('教練點評與局勢條', 'Coach comments and evaluation bar')}</label><h3>${tr('匯入與匯出', 'Import and export')}</h3><div class="row">${btn('copy:fen', copied === 'fen' ? tr('已複製', 'Copied') : tr('複製 FEN', 'Copy FEN'))}${btn('copy:pgn', copied === 'pgn' ? tr('已複製', 'Copied') : tr('複製 PGN', 'Copy PGN'))}</div><div class="field"><input id="fen" placeholder="${tr('貼上 FEN', 'Paste a FEN')}" aria-label="${tr('貼上 FEN', 'Paste a FEN')}">${btn('load', tr('載入', 'Load'))}</div><div id="fenErr"></div>`;
+  if (keep) $('fen').value = keep; const mb = $('list').querySelector('.moves'); if (mb) { const c = mb.querySelector('[aria-current=true]'); mb.scrollTop = c ? c.offsetTop - mb.offsetTop - 90 : 0; }
+  evalBar.hidden = !S.coach; const w = 50 + 50 * Math.tanh(score / 500); evalBar.firstChild.style.width = w + '%'; evalBar.setAttribute('aria-label', tr(`局勢條，白方 ${Math.round(w)}%`, `Evaluation bar, White ${Math.round(w)}%`));
+  board.set({ pos: p, flip: fl, last: n ? [E.from(G.mv[n - 1]), E.to(G.mv[n - 1])] : [], arrows: live ? tip : [], mode: live && !st.over && human().includes(p.t) ? 'move' : 'off', sides: human(), onMove: userMove, anim });
+}
+function viewEdit() {
+  $('head').innerHTML = `<h2>${tr('自訂局面', 'Set up position')}</h2><p>${tr('選一個棋子，再點棋盤放上去。同一格再點一次會移除。', 'Pick a piece, then tap the board to place it. Tap the same square again to remove it.')}</p>${note(msg)}`;
+  $('act').innerHTML = `<div class="pal">${[1, 2, 3, 4, 5, 6, 0, -1, -2, -3, -4, -5, -6].map(v => `<button data-a="pal:${v}" aria-pressed="${ed.v === v}" aria-label="${v ? sideS(v) + ' ' + PN[Math.abs(v)] : tr('清除', 'Erase')}">${v ? piece(v) : tr('清除', 'Erase')}</button>`).join('')}</div><div class="row">${btn('eturn', tr(`${side(ed.pos.t)}先走`, `${side(ed.pos.t)} moves first`))}${btn('eclear', tr('清空', 'Clear board'))}${btn('estart', tr('起始擺法', 'Starting position'))}</div><div class="row" style="margin-top:8px">${btn('ego:w', tr('執白開始', 'Start as White'), { pri: 1 })}${btn('ego:b', tr('執黑開始', 'Start as Black'))}${btn('ego:two', tr('雙人', 'Two players'))}${btn('ecancel', tr('取消', 'Cancel'))}</div>`;
+  $('list').innerHTML = ''; evalBar.hidden = true;
+  board.set({ pos: ed.pos, mode: 'tap', onTap: s => { const b = ed.pos.b; b[s] = b[s] === ed.v ? 0 : ed.v; ed.pos.k = [b.indexOf(-6), 0, b.indexOf(6)]; say(); render(); } });
+}
+
+// ---------- rules
+function viewRules() {
+  const q = S.q.trim().toLowerCase(), all = r => r.t + r.g + r.b.join(), L = C.rules.map((r, i) => ({ ...r, ...tr(null, C.rulesEn[i]), find: (all(r) + all(C.rulesEn[i])).toLowerCase() })).filter(r => !q || r.find.includes(q)); let g = '';
+  $('ruleList').innerHTML = L.map((r, i) => `${r.g !== g ? `<h2>${esc(g = r.g)}</h2>` : ''}<article><h3>${esc(r.t)}</h3><div class="body">${r.b.length > 1 ? `<ul>${r.b.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${esc(r.b[0])}</p>`}</div>${r.fen ? `<div data-fen="${esc(r.fen)}"></div>` : ''}</article>`).join('') || `<p>${tr('找不到符合的規則，換個關鍵字試試。', 'No rules match. Try another word.')}</p>`;
+  $('ruleList').querySelectorAll('[data-fen]').forEach(d => new Board(d).set({ pos: E.parse(fenOf(d.dataset.fen)), mode: 'off' }));
+}
+
+// ---------- actions
+const go = () => { run++; T = null; say(); thinking = false; };
+const ERR = [[/8 個 rank/, 'The FEN needs 8 ranks.'], [/棋盤欄位/, 'The FEN has an invalid piece field.'], [/不是 8 格/, 'A rank in the FEN does not add up to 8 squares.'], [/輪走方必須/, 'The FEN side to move must be w or b.'], [/各有一個/, 'Each side needs exactly one king.'], [/Pawn 不能/, 'Pawns cannot stand on the first or last rank.'], [/正被將軍/, 'The side that is not to move is in check, so the position is illegal.']];
+const err = m => tr(m, (ERR.find(x => x[0].test(m)) || [0, 'Invalid position.'])[1]);
+const A = {
+  lang() { go(); S.lang = tr('en', 'zh'); save(); render(); if (S.tab === 'play' && G && !ed) aiTurn(); },
+  level(v) { go(); S.level = v; save(); render(); if (S.tab === 'play' && G && !ed) aiTurn(); },
+  tab(v) { go(); S.tab = v; save(); render(); if (v === 'play' && G && !ed) aiTurn(); scrollTo(0, 0); },
+  lesson(id) { const l = lessons().find(x => x.id === id), i = l.steps.findIndex((s, j) => !stepDone(l, j)); openStep(id, Math.max(0, i)); $('stage').scrollIntoView({ block: 'start' }); },
+  prev() { const [l, i] = where(); openStep(l.id, i - 1); }, next() { const [l, i] = where(); openStep(l.id, i + 1); },
+  nextL() { const L = lessons(), l = L[L.indexOf(where()[0]) + 1]; openStep(l.id, 0); $('stage').scrollIntoView({ block: 'start' }); },
+  again() { go(); render(); },
+  tip() { say(tr('提示：', 'Hint: ') + T.tip, ''); if (S.tab === 'puzzle' && T.i) { const m = E.find(T.pos, [].concat(T.line[T.i])[0]); T.hint = [E.name(E.from(m)) + E.name(E.to(m))]; say(tr('照箭頭走。', 'Follow the arrow.')); } render(); },
+  peek() { T.peek = true; const play = () => { if (T.i >= T.line.length) { T.done = true; T.busy = false; T.onDone(); return render(true); } T.busy = true; step(E.find(T.pos, [].concat(T.line[T.i])[0])); render(true); later(800, play); }; if (!T.busy) play(); },
+  opt(j) { const k = where()[0].steps[where()[1]].task; T.pick = +j; if (+j === k.a) { T.done = true; mark(); say(tr('正確。', 'Correct. ') + k.why, 'good'); } else say(tr('不對，再想一下。', 'Not quite. Think again.'), 'bad'); render(); },
+  pz(n) { go(); S.pz[S.level] = +n; save(); render(); },
+  new(m) { newGame(E.START, m); },
+  undo() { run++; thinking = false; S.game.end = null; const h = human(); do S.game.moves.pop(); while (S.game.moves.length && (replay(), !h.includes(cur().t))); replay(); tip = []; view = null; say(); save(); render(); aiTurn(); },
+  async hint() { const r = run; thinking = true; render(); const a = await think(E.fen(cur()), { time: 1000 }); if (r !== run) return; thinking = false; tip = [a.uci.slice(0, 4)]; view = null; say(tr(`可以考慮 ${a.san}。後續可能是 ${a.line.slice(0, 4).join(' ')}。`, `Consider ${a.san}. Play might continue ${a.line.slice(0, 4).join(' ')}.`)); render(); },
+  flip() { flip = !(flip ?? S.game.mode === 'b'); render(); },
+  back() { view = (view ?? G.mv.length) - 1; render(); }, fwd() { view = view + 1; if (view >= G.mv.length) view = null; render(); }, see(n) { view = +n === G.mv.length ? null : +n; render(); },
+  resign() { run++; thinking = false; const t = S.game.mode === 'two' ? cur().t : human()[0]; S.game.end = { type: 'resign', winner: -t }; save(); render(); },
+  draw() { run++; thinking = false; S.game.end = { type: 'draw', winner: 0 }; save(); render(); },
+  async copy(k) { const t = k === 'fen' ? E.fen(G.pos[view ?? G.mv.length]) : pgn(); try { await navigator.clipboard.writeText(t); copied = k; } catch (e) { $('fen').value = t.replace(/\n+/g, ' '); $('fen').select(); return; } render(); setTimeout(() => { copied = ''; if (S.tab === 'play' && !ed) render(); }, 1500); },
+  load() { const f = $('fen').value.trim(), e = f ? E.validate(f) : ' '; if (e) { $('fenErr').innerHTML = note([f ? err(e) : tr('請先貼上 FEN', 'Paste a FEN first.'), 'bad']); return; } $('fen').value = ''; newGame(E.fen(E.parse(f)), S.game.mode); $('stage').scrollIntoView({ block: 'start' }); },
+  edit() { go(); const p = cur(); ed = { pos: { ...p, b: p.b.slice(), k: p.k.slice(), ep: -1 }, v: 1 }; render(); $('stage').scrollIntoView({ block: 'start' }); },
+  pal(v) { ed.v = +v; render(); }, eturn() { ed.pos.t *= -1; render(); }, eclear() { ed.pos.b.fill(0); ed.pos.k = [-1, 0, -1]; say(); render(); }, estart() { ed.pos = E.parse(E.START); say(); render(); }, ecancel() { ed = null; go(); render(); aiTurn(); },
+  ego(m) { const f = E.fen({ ...ed.pos, c: 15, h: 0, n: 1 }), e = E.validate(f); if (e) { say(err(e), 'bad'); return render(); } const g = E.fen(E.parse(f)); if (E.status(E.parse(g)).over) { say(tr('這個局面已經結束了，請調整棋子。', 'The game is already over in this position. Change the pieces.'), 'bad'); return render(); } newGame(g, m); },
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [k, v] = b.dataset.a.split(':'), a = b.dataset.a; A[k](v); if (document.activeElement === document.body) document.querySelector(`[data-a="${a}"]:not(:disabled)`)?.focus({ preventScroll: true }); });
+$('list').addEventListener('change', e => { if (e.target.id === 'coach') { S.coach = e.target.checked; if (!S.coach) say(); save(); render(); } });
+$('q').value = S.q; $('q').addEventListener('input', e => { S.q = e.target.value; save(); viewRules(); });
+
+function render(anim) {
+  document.documentElement.lang = tr('zh-Hant', 'en'); $('name').textContent = tr('西洋棋教室', 'Chess classroom'); $('lang').textContent = tr('English', '中文'); $('lang').lang = tr('en', 'zh-Hant');
+  $('levels').setAttribute('aria-label', tr('等級', 'Level')); $('tabs').setAttribute('aria-label', tr('功能', 'Sections')); $('q').placeholder = tr('搜尋規則或術語，例如 castling', 'Search rules or terms, such as castling'); $('q').setAttribute('aria-label', tr('搜尋規則或術語', 'Search rules or terms'));
+  $('levels').innerHTML = LV.map(x => `<button data-a="level:${x[0]}" aria-pressed="${S.level === x[0]}">${pick(x)}</button>`).join('');
+  $('tabs').innerHTML = TABS.map(x => `<button data-a="tab:${x[0]}" ${S.tab === x[0] ? 'aria-current="page"' : ''}>${pick(x)}</button>`).join('');
+  const r = S.tab === 'rules'; $('stage').hidden = r; $('rules').hidden = !r; $('levels').style.visibility = r ? 'hidden' : ''; if (S.tab !== 'play') evalBar.hidden = true;
+  ({ learn: viewLearn, puzzle: viewPuzzle, play: viewPlay, rules: viewRules })[S.tab](anim);
+}
+const start = d => { if (d && d.level) { Object.assign(S, d); $('q').value = S.q; } render(); };
+window.claude?.hot?.snapshot?.(() => S);
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+}
+</script>
+</body></html>

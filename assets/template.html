@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>西洋棋教室</title>
+<meta name="claude:search" content="互動式西洋棋教學 app，繁體中文與英文可切換。選初級、中級或高級，跟著課程在棋盤上學走法、規則、戰術與殘局，解練習題，再和電腦對弈並看教練點評。含規則手冊與局面編輯器。紫紅與白色棋盤。Interactive chess trainer in Chinese and English: lessons, puzzles, play vs computer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap">
+<style>
+/*{{styles}}*/
+</style></head><body>
+<header><div class="wrap"><h1 id="name">西洋棋教室</h1>
+<div class="seg" role="group" aria-label="等級" id="levels"></div>
+<nav aria-label="功能" id="tabs"></nav><button id="lang" data-a="lang">English</button></div></header>
+<main class="wrap">
+<div id="stage"><section id="head" aria-live="polite"></section><div id="boardBox"></div><section id="act"></section><section id="list"></section></div>
+<div id="rules" hidden><input id="q" type="search" placeholder="搜尋規則或術語，例如 castling" aria-label="搜尋規則或術語"><div id="ruleList"></div></div>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><!--{{pieces}}--></svg>
+<script type="application/json" id="content">/*{{content}}*/</script>
+<script id="engine">/*{{engine}}*/</script>
+<script>/*{{app}}*/</script>
+</body></html>

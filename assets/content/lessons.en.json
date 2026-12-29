@@ -1,0 +1,130 @@
+{
+"b1":{"title":"The board and setup","steps":[
+ {"t":"The board has 64 squares, 8 by 8. Columns are files (a–h) and rows are ranks (1–8). Together they name a square, such as e4. Set the board up so that each player has a light square in the bottom right corner."},
+ {"t":"Tap these three squares in order. You will need coordinates to read any chess notation."},
+ {"t":"Starting position: rooks in the corners, then knights, then bishops, with the queen and king in the middle and eight pawns in front. Memory aid: the queen starts on her own colour, so White's is on light d1 and Black's on dark d8. White moves first, then players alternate one move each. Passing is not allowed."},
+ {"t":"Which square does White's king start on?","opts":["d1","e1","e8"],"why":"The queen takes d1, the square of her own colour, so the king stands next to her on e1."}]},
+"b2":{"title":"Rook and bishop","steps":[
+ {"t":"The rook moves any distance along files and ranks, and cannot jump over pieces. It captures the same way it moves: it lands on an enemy piece and takes its place. Tap the rook to see where it can go."},
+ {"t":"Collect every star in 3 moves."},
+ {"t":"The bishop moves any distance along diagonals and cannot jump either. That means a bishop stays on one colour for the whole game. Each side has one light-squared and one dark-squared bishop."},
+ {"t":"Collect every star in 3 moves."}]},
+"b3":{"title":"Queen and king","steps":[
+ {"t":"Queen = rook + bishop. She moves any distance in straight lines or diagonally. She is the strongest piece, which also makes her the one most worth chasing with cheaper pieces."},
+ {"t":"Collect every star in 3 moves."},
+ {"t":"The king moves in all eight directions, but only one square at a time, and never onto an attacked square. Tap the king: the file controlled by the black rook is off limits."},
+ {"t":"Can the two kings stand on adjacent squares?","opts":["Yes","No"],"why":"Stepping next to the enemy king means stepping into its attack, which is illegal."}]},
+"b4":{"title":"The knight's L-shape","steps":[
+ {"t":"The knight moves in an L: two squares one way, then one square to the side. It is the only piece that can jump over others. It lands on the opposite colour every time it moves."},
+ {"t":"A wall of pawns does not stop it. Jump the g1 knight to f3, one of the most common opening moves.","hint":"tap g1, then f3"},
+ {"t":"Collect every star in 4 moves."},
+ {"t":"Challenge: from a1 to h8. The minimum is 6 moves."}]},
+"b5":{"title":"Pawns and promotion","steps":[
+ {"t":"A pawn moves one square forward. From its starting square it may move two. It never moves backward. Move the e2 pawn two squares.","hint":"tap e2, then e4"},
+ {"t":"The pawn is the only piece that captures differently from how it moves: it goes straight ahead but captures one square diagonally forward. Capture the black pawn.","hint":"d5 is diagonally in front"},
+ {"t":"Two pawns have met head-on. Who can move?","opts":["White's pawn can capture Black's","Neither can move"],"why":"Pawns cannot capture straight ahead. They stay blocked unless there is something to capture diagonally."},
+ {"t":"Promotion: a pawn that reaches the last rank must immediately become a queen, rook, bishop or knight. You can choose any of them, even if you still have your original queen. Promote to a queen.","hint":"move to a8 and choose the queen"}]},
+"b6":{"title":"Check and three ways out","steps":[
+ {"t":"When the king is attacked it is in check, and you must deal with it at once. There are only three ways: move the king, block the line, or capture the attacker. Checks from knights and pawns cannot be blocked. Here the black rook is giving check."},
+ {"t":"Block the line with your bishop.","hint":"the bishop can reach e3 on the e-file"},
+ {"t":"Same position, but there is something even better: capture the attacker, and win the game.","hint":"look along the a4–e8 diagonal"}]},
+"b7":{"title":"Checkmate and stalemate","steps":[
+ {"t":"Checkmate: the king is in check and none of the three ways out works. The game ends at once. Black's king is boxed in by its own pawns. Mate in one.","hint":"look at the eighth rank"},
+ {"t":"Stalemate: the player to move is not in check but has no legal move. The game is a draw. It is Black's turn here. What is the result?","opts":["White wins","Draw","Play goes on"],"why":"The king is not in check, but g8, g7 and h7 are all covered, so there is no legal move. This is the classic way to throw away a won game."},
+ {"t":"Avoid stalemate and mate in one. Qf7 would give the draw you just saw.","hint":"give check, do not just surround the king"}]},
+"b8":{"title":"Castling","steps":[
+ {"t":"Castling is the only move that moves two pieces at once: the king goes two squares towards a rook, and the rook lands on the other side of the king. Castle kingside first: O-O.","hint":"tap the king, then g1"},
+ {"t":"Queenside castling is written O-O-O: the king goes to c1 and the rook to d1.","hint":"tap the king, then c1"},
+ {"t":"All five conditions must hold: the king has not moved, that rook has not moved, nothing stands between them, the king is not in check, and the king does not cross or land on an attacked square. Here the black bishop controls f1, so only one side is possible.","hint":"kingside castling would cross f1"},
+ {"t":"Your king was in check earlier, but you blocked it. Neither king nor rook has moved. Can you still castle later?","opts":["Yes","No"],"why":"What matters is whether the king or rook has moved. Having been in check does not cost you the right. You just cannot castle while in check."}]},
+"b9":{"title":"En passant","steps":[
+ {"t":"When an enemy pawn moves two squares and lands right beside your pawn, you may capture it as if it had moved only one. You must do it on the very next move or the chance is gone. Black has just played d7–d5. Capture it.","hint":"your pawn lands on d6, and the pawn on d5 is removed"},
+ {"t":"Suppose the black pawn reached d5 in two separate one-square moves. Can you capture en passant?","opts":["Yes","No"],"why":"The opponent's last move must have been a two-square advance."}]},
+"b10":{"title":"Draws and etiquette","steps":[
+ {"t":"A game is drawn by stalemate, by agreement, when the same position occurs three times (you must claim it), after 50 moves each with no pawn move or capture (also claimed), or when neither side can possibly give mate (a dead position). If nobody claims, five repetitions or 75 moves end the game automatically."},
+ {"t":"White has an extra bishop. What is the result?","opts":["White can win","Draw"],"why":"King and bishop cannot mate a lone king, and neither can king and knight. It is an immediate draw."},
+ {"t":"Serious games use touch-move: touch your own piece and you must move it, touch an enemy piece and you must capture it, if that is legal. To straighten a piece, first say \"I adjust\" or \"j'adoube\". When castling, move the king first and use only one hand."},
+ {"t":"You want to castle kingside on a real board. Which piece do you touch first?","opts":["The rook","The king","Either"],"why":"Under FIDE rules, if you deliberately touch the rook first and then the king, you may not castle on that side on this move. Touch-move makes you move the rook."}]},
+"b11":{"title":"Piece values and trades","steps":[
+ {"t":"Common values: pawn 1, knight 3, bishop 3, rook 5, queen 9. The king is priceless. These are rules of thumb, not rules of the game, but they are good enough to judge most trades."},
+ {"t":"You trade your knight for a rook. Is that a good deal?","opts":["Yes, you gain about 2 points","No","It is even"],"why":"5 − 3 = 2. This is called winning the exchange."},
+ {"t":"Before every move ask which pieces are undefended. Your queen can capture several things here, but only one is a whole piece for free.","hint":"h6 and e6 are defended. What about c3?"}]},
+"b12":{"title":"How to start your first game","steps":[
+ {"t":"Four opening goals: take the centre with pawns, bring out knights and bishops, castle early, and do not rush your queen out. Try it once, starting with e4.","hint":"e4 → Nf3 → Bc4 → O-O","say":["takes the centre and opens lines for the bishop and queen","develops a knight and attacks e5","the bishop aims at the weak f7 square","the king is safe and the rook joins in"]},
+ {"t":"The trap beginners fall for most: White aims bishop and queen at f7 and threatens mate next move. You are Black. Find a move that stops it.","hint":"block the queen's line, or add a defender to f7"},
+ {"t":"Checklist before every move: What did my opponent's last move threaten? Is any of my pieces attacked? Does my move give something away? These three questions prevent most beginner mistakes. Now go to Play and try a game against the beginner opponent."}]},
+
+"i1":{"title":"Reading notation (SAN)","steps":[
+ {"t":"SAN is a piece letter plus the destination square. The letters are K, Q, R, B and N; pawns have none. x means a capture, + check, # checkmate, O-O kingside castling, =Q promotion. Play the move Bb5.","hint":"the f1 bishop goes to b5"},
+ {"t":"When two pieces of the same kind can reach a square, add the starting file or rank. Play Rad1, the a-file rook to d1.","hint":"the rook on a1"},
+ {"t":"Pawn captures start with the pawn's file. What does \"exd5\" mean?","opts":["The d5 pawn captures on e4","The e-file pawn captures on d5","A bishop captures on d5"],"why":"A lowercase letter is a file. With no capital letter, the piece is a pawn."},
+ {"t":"Annotation marks: ! good, !! brilliant, ? mistake, ?? blunder, !? interesting, ?! dubious. PGN is a text format for a whole game. FEN is one line of text for a single position. You can copy both from the Play tab."}]},
+"i2":{"title":"Forks","steps":[
+ {"t":"A fork is one piece attacking two or more targets, so only one can be saved. Knights are best at it, because a queen attacked by a knight cannot hit back. Find the square that attacks both king and queen.","hint":"which square hits both g8 and c8?","say":["the king is in check, so that comes first","wins the queen"]},
+ {"t":"Pawns can fork too, and cheaply, because they hardly mind being traded. Attack the knight and the bishop with one move.","hint":"push one square"},
+ {"t":"How to find forks: spot the undefended pieces and the king, then look for one square that attacks two of them."}]},
+"i3":{"title":"Pins","steps":[
+ {"t":"In a pin, the attacked piece cannot leave because something more valuable stands behind it. If that is the king it is an absolute pin, and leaving the line is illegal. Pin the queen with your rook.","hint":"queen and king share a file"},
+ {"t":"Does an absolutely pinned piece still control squares? The black knight is pinned. Can White's king go to f3?","opts":["Yes, the knight cannot move anyway","No, f3 still counts as attacked"],"why":"By rule, a piece attacks its squares even when it cannot move there itself."},
+ {"t":"If a queen or another piece stands behind, it is a relative pin: moving is legal but usually costs material. Bg5 against a knight on f6, common in openings, is one example."},
+ {"t":"The standard follow-up to a pin: attack the pinned piece again while it cannot move, ideally with a pawn. The knight on e5 is already stuck.","hint":"which pawn can attack e5?","say":["the knight cannot escape","wins a knight"]}]},
+"i4":{"title":"Skewers","steps":[
+ {"t":"A skewer is a pin in reverse: the more valuable piece is in front, has to step aside, and the one behind is captured.","hint":"king and queen share a file","say":["the king must leave the e-file","the queen behind it has no defender"]},
+ {"t":"Bishops can do it along diagonals.","hint":"the a8–h1 diagonal"}]},
+"i5":{"title":"Discovered attacks","steps":[
+ {"t":"In a discovered attack you move one piece and reveal an attack from the piece behind it. If the revealed attack is check, the moving piece can do almost anything it likes. Your rook stands behind the knight. Use that to win the queen.","hint":"where can the knight go to attack b5?"},
+ {"t":"If the moving piece also gives check, it is a double check. Only one kind of reply is possible. Which?","opts":["Blocking","Capturing an attacker","Moving the king"],"why":"One move cannot block or capture two attackers at once, so the king has to move."}]},
+"i6":{"title":"Back-rank mates","steps":[
+ {"t":"When a king is shut in by its own pawns, any rook or queen reaching the back rank can be mate. Black has rooks on guard, but you have more attackers.","hint":"count attackers and defenders of d8","say":["forces the last defender to recapture","nobody is left on the back rank"]},
+ {"t":"The cure is an escape square for the king, called luft. Which move is most natural here?","opts":["h3","Kf1","Nothing is needed"],"why":"h3 gives the king h2 and hardly weakens the kingside. It is well worth a move when nothing urgent is going on."}]},
+"i7":{"title":"Removing the defender","steps":[
+ {"t":"When a target is defended, ask what defends it. Can you capture that piece, chase it off or lure it away? Here queen and bishop aim at h7, and only the f6 knight holds it.","hint":"deal with f6 first","say":["the defender is gone","nothing guards h7"]},
+ {"t":"Black should not rush to recapture. Blocking with g6 first is better, though after Bxe7 Black is still a minor piece down. The point: your move captured something and threatened mate at the same time, and Black cannot answer both."}]},
+"i8":{"title":"Basic checkmates","steps":[
+ {"t":"The ladder: two rooks take turns pushing the king back one rank at a time. When the king comes close to a rook, slide that rook to the other side. Now deliver the mate."},
+ {"t":"King and queen against king: shrink the king's space by keeping the queen a knight's move away, drive it to the edge, then bring your own king. Watch out for stalemate."},
+ {"t":"King and rook against king: cut the king off with the rook. When the kings face each other, check with the rook to push it back a rank. Repeat until it reaches the edge."}]},
+"i9":{"title":"Two practical openings","steps":[
+ {"t":"The Italian Game: develop quickly, aim at f7, and prepare d4 at leisure. A good choice for a first opening.","hint":"e4 → Nf3 → Bc4 → c3 → d3","say":["takes the centre","attacks e5","aims at f7","prepares d4 for later","supports e4 and keeps things steady"]},
+ {"t":"The Queen's Gambit: challenge d5 with c4. It is called a gambit, but Black has a hard time keeping the pawn after taking it.","hint":"d4 → c4 → Nc3 → Bg5","say":["takes the centre","challenges d5","adds pressure on d5","pins the f6 knight"]},
+ {"t":"At this level you do not need long variations. Know the first five or six moves and the reasons for them. Games are usually lost to tactics, not openings."}]},
+"i10":{"title":"King and pawn: the opposition","steps":[
+ {"t":"The opposition: when the kings face each other with one square between them, the side to move is at a disadvantage because it has to give way. Take the opposition.","hint":"leave exactly one square between the kings"},
+ {"t":"With your king in front of the pawn on the sixth rank, you always win. Promote the pawn."},
+ {"t":"Rule of the square: draw a square from the pawn to its promotion square. If the enemy king can step into it, it catches the pawn. Black to move. Can the king catch it?","opts":["Yes","No"],"why":"The square is a5–a8–d8–d5. From f5 the king cannot reach the d-file in one move."}]},
+
+"a1":{"title":"Calculation: checks, captures, threats","steps":[
+ {"t":"Calculate in a fixed order: all checks, then captures, then threats. The more forcing a move is, the fewer branches it has and the easier it is to calculate. Stop and evaluate only when the position is quiet."},
+ {"t":"Légal's Mate: the knight looks pinned to the queen, but it is only a relative pin. What happens if Black greedily takes the queen?","hint":"take on e5 first and let the queen go","say":["Black's best is dxe5, when Qxg4 leaves White a pawn up","the queen does not matter, the king cannot escape","three minor pieces give mate"]},
+ {"t":"What is most often missed in calculation?","opts":["Your own long variations","An in-between move (zwischenzug) instead of the expected recapture","Opening theory"],"why":"Whenever you assume the opponent must recapture, check again for a check or a bigger threat."}]},
+"a2":{"title":"Pawn structure","steps":[
+ {"t":"The isolated queen's pawn: no neighbouring pawn can defend d4. Its owner relies on active pieces and the e5 and c5 outposts to attack. The other side wants trades, an endgame, and a blockade on d5."},
+ {"t":"You are playing against an isolated queen's pawn. Which plan makes more sense?","opts":["Trade minor pieces and blockade d5","Avoid trades and complicate","Attack at once with g5"],"why":"With fewer pieces the weak pawn matters more, and its owner has less activity to compensate."},
+ {"t":"Passed pawns gain value as the endgame nears. A classic breakthrough: three pawns against three, both kings far away. White to move forces a passed pawn.","hint":"push the middle one first","say":["after cxb6 it is a6! by the same logic","another sacrifice clears the a-file","nobody can catch it"]}]},
+"a3":{"title":"Outposts, good and bad bishops","steps":[
+ {"t":"An outpost is an advanced square that enemy pawns can no longer attack. Black's c- and e-pawns have both gone past, so d5 is a permanent hole. Put the knight there.","hint":"the c3 knight gets there in one move"},
+ {"t":"Is Black's bishop on e7 good or bad?","opts":["Good","Bad"],"why":"c5, d6 and e5 are all dark squares, the bishop's own colour, so they block it. White's knight meanwhile sits in the centre for good."}]},
+"a4":{"title":"Open files and the seventh rank","steps":[
+ {"t":"Rooks belong on open files, files with no pawns. The goal is to invade the seventh rank, attacking pawns and trapping the king on the back rank.","hint":"go up the c-file"},
+ {"t":"Two rooks on the seventh rank are devastating. Find mate in three.","hint":"the f7 rook goes to g7 first","say":["","another capture, again with check","the seventh rank at full power"]}]},
+"a5":{"title":"Lucena: building a bridge","steps":[
+ {"t":"The most important winning method in rook endings. White's king is on the promotion square, stuck in front of its pawn. Step one: push the black king one file further away."},
+ {"t":"Play the whole sequence: drive the king off, bring the rook to the fourth rank, walk the king out of the checks, and finally block with the rook.","hint":"Rd1+ → Rd4 → Kc7 → Kb6 → Kc6 → Kb5 → Rb4","say":["the black king is cut off","this is what the bridge is built from","the king comes out","keep walking towards your rook","dodges checks while guarding b7","reaches the fifth rank","the bridge is complete: no more checks, and the pawn promotes"]}]},
+"a6":{"title":"Philidor: holding the draw","steps":[
+ {"t":"In the same rook and pawn against rook ending, the defender has a technique to know. Keep the king in front of the pawn and the rook on the sixth rank, so the enemy king cannot advance. Until the pawn reaches the sixth rank, just shuffle along it."},
+ {"t":"White has just pushed the pawn to e6, and White's king has lost its shelter. You are Black. Where does the rook go?","hint":"go as far back as possible, then check from behind","say":["as far from the king as possible","White cannot escape the checks, so it is a draw"]}]},
+"a7":{"title":"The Greek gift sacrifice","steps":[
+ {"t":"Bxh7+ is the most famous attacking sacrifice. Conditions: a bishop on the b1–h7 diagonal, a knight that can reach g5, a queen that can reach h5, and no black knight defending from f6."},
+ {"t":"Carry it out.","hint":"bishop → knight → queen","say":["drags the king out","Kg6 and Kh6 are risky too, and need concrete calculation in a real game","threatens Qh7#. Black can only give up the queen for the g5 knight, losing heavily"]},
+ {"t":"If Black's knight were on f6 instead of d7, the sacrifice would usually fail. Why?","opts":["It guards h7 and h5","It attacks d3","It defends b4"],"why":"From f6 the knight can recapture on h7 and keeps the queen out of h5."}]},
+"a8":{"title":"Smothered mate","steps":[
+ {"t":"When a king is completely surrounded by its own pieces, one knight check is mate. The key is a queen sacrifice that forces the rook to block the last exit.","hint":"start with a double check by the knight","say":["double check, so the king has to move","sacrifices the queen, and the rook must take","smothered mate"]},
+ {"t":"What if Black answers the first move with Kf8 instead of Kh8? Finish it.","hint":"the knight protects f7"}]},
+"a9":{"title":"Zugzwang","steps":[
+ {"t":"Zugzwang: having to move is a disadvantage, because every move makes things worse. You cannot pass in chess, so this is a real weapon in endings. What happens here, depending on who is to move?","opts":["Whoever has to move loses","White always wins","It is always a draw"],"why":"The first king to move must stop defending its own pawn. The other side takes it and escorts the remaining pawn home. This is called a trébuchet."},
+ {"t":"Win with zugzwang by making Black give way. White moves first and wins this ending."}]},
+"a10":{"title":"Openings: Ruy Lopez and Najdorf","steps":[
+ {"t":"The Ruy Lopez: pressure the c6 knight, fight indirectly for e5, then build a centre with c3 and d4.","hint":"e4 → Nf3 → Bb5 → Ba4 → O-O","say":["","","pressures the knight that defends e5","keeps the pressure","e4 needs no defence yet: after Nxe4, Re1 or d4 wins the pawn back"]},
+ {"t":"You are Black: the Sicilian Najdorf. Trade your c-pawn for White's central d-pawn to get a half-open c-file and an unbalanced position.","hint":"c5 → d6 → cxd4 → Nf6 → a6","say":["makes d4 harder for White","controls e5","trades a wing pawn for a centre pawn","attacks e4 and provokes Nc3, which blocks the c-pawn","controls b5 and prepares e5 or b5"]},
+ {"t":"Suggested focus at this level: mostly tactics and calculation, then reviewing your own games, then endings, and openings last. After each loss, find the first decisive mistake and write down what you overlooked."}]}
+}

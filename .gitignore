@@ -1,0 +1,66 @@
+# ---- Credentials and secrets: never commit these ----
+.env
+.env.*
+!.env.example
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.ppk
+*.kdbx
+id_rsa*
+id_dsa*
+id_ecdsa*
+id_ed25519*
+credentials
+credentials.*
+*credentials*.json
+secrets
+secrets.*
+*.secret
+*.secrets
+client_secret*.json
+service-account*.json
+service_account*.json
+token.json
+tokens.json
+.npmrc
+.yarnrc.yml
+.pypirc
+.netrc
+.git-credentials
+.htpasswd
+.aws/
+.azure/
+.gcloud/
+.gcp/
+.kube/
+.ssh/
+.gnupg/
+.docker/config.json
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# ---- Local Claude settings (may hold tokens) ----
+.claude/settings.local.json
+.mcp.json
+
+# ---- Dependencies and build leftovers ----
+# index.html is a build product but is committed on purpose, so the app opens without a build
+node_modules/
+*.log
+.cache/
+coverage/
+*.zip
+*.skill
+
+# ---- Editors and operating systems ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

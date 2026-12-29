@@ -1,0 +1,130 @@
+[
+{"id":"b1","level":"beginner","title":"棋盤與擺位","steps":[
+ {"t":"棋盤 8×8 共 64 格。直的叫 file（a–h），橫的叫 rank（1–8），兩者合起來就是格子的座標，例如 e4。擺棋盤時，每位玩家的右下角一定是淺色格。","fen":"8/8/8/8/8/8/8/8 w - - 0 1","marks":["h1","a8"]},
+ {"t":"依序點出這三格。座標是之後看棋譜的基礎。","fen":"8/8/8/8/8/8/8/8 w - - 0 1","task":{"k":"tap","sq":["e4","c6","g2"]}},
+ {"t":"開局擺法：Rook 在角落，往內依序是 Knight、Bishop，中間是 Queen 與 King，前排 8 個 Pawn。記法：Queen 站在自己顏色的格子上，白 Queen 在淺色 d1，黑 Queen 在深色 d8。白方先走，之後輪流各走一步，不能跳過。","fen":"start","marks":["d1","d8"]},
+ {"t":"白方的 King 開局站在哪一格？","fen":"start","task":{"k":"quiz","opts":["d1","e1","e8"],"a":1,"why":"Queen 站同色格 d1，King 就在旁邊的 e1。"}}]},
+{"id":"b2","level":"beginner","title":"Rook 與 Bishop","steps":[
+ {"t":"Rook 走直線與橫線，距離不限，不能跳過棋子。吃子方式和走法相同：走到對方棋子的格子並取代它。點 Rook 看它能去哪。","fen":"8/8/8/8/3R4/8/8/8 w - - 0 1"},
+ {"t":"用 3 步吃完所有星星。","fen":"8/8/8/8/8/8/8/R7 w - - 0 1","task":{"k":"stars","sq":["a6","f6","f2"],"max":3}},
+ {"t":"Bishop 走斜線，距離不限，也不能跳子。所以一隻 Bishop 一輩子只待在同一種顏色的格子上，雙方各有一隻淺格、一隻深格 Bishop。","fen":"8/8/8/8/3B4/8/8/8 w - - 0 1"},
+ {"t":"用 3 步吃完所有星星。","fen":"8/8/8/8/8/8/8/2B5 w - - 0 1","task":{"k":"stars","sq":["f4","c7","a5"],"max":3}}]},
+{"id":"b3","level":"beginner","title":"Queen 與 King","steps":[
+ {"t":"Queen = Rook + Bishop，直、橫、斜都能走，距離不限。它是最強的棋子，也因此最怕被便宜的棋子追著打。","fen":"8/8/8/8/3Q4/8/8/8 w - - 0 1"},
+ {"t":"用 3 步吃完所有星星。","fen":"8/8/8/8/8/8/8/3Q4 w - - 0 1","task":{"k":"stars","sq":["d7","g4","b4"],"max":3}},
+ {"t":"King 可以往八個方向走，但一次只能一格，而且不能走進被對方攻擊的格子。點 King：靠近黑 Rook 的那條線是禁區。","fen":"5r1k/8/8/8/4K3/8/8/8 w - - 0 1","marks":["f3","f4","f5"]},
+ {"t":"兩個 King 可以站在相鄰的格子嗎？","fen":"8/8/3k4/8/3K4/8/8/8 w - - 0 1","marks":["c5","d5","e5"],"task":{"k":"quiz","opts":["可以","不行"],"a":1,"why":"走過去就等於把自己送進對方 King 的攻擊範圍，屬於非法走法。"}}]},
+{"id":"b4","level":"beginner","title":"Knight 的 L 形","steps":[
+ {"t":"Knight 走 L 形：一個方向兩格，再轉彎一格。它是唯一能跳過其他棋子的棋子。每走一步，腳下的格子顏色一定改變。","fen":"8/8/8/8/3N4/8/8/8 w - - 0 1"},
+ {"t":"前面全是 Pawn 也擋不住它。把 g1 的 Knight 跳到 f3，這也是最常見的開局走法之一。","fen":"start","task":{"k":"line","line":["Nf3"],"hint":"點 g1，再點 f3"}},
+ {"t":"用 4 步吃完所有星星。","fen":"8/8/8/8/8/8/8/1N6 w - - 0 1","task":{"k":"stars","sq":["c3","e4","f6","g8"],"max":4}},
+ {"t":"挑戰：從 a1 到 h8，最少要 6 步。","fen":"8/8/8/8/8/8/8/N7 w - - 0 1","task":{"k":"stars","sq":["h8"],"max":6}}]},
+{"id":"b5","level":"beginner","title":"Pawn 與升變","steps":[
+ {"t":"Pawn 只能往前走一格，從起始位置出發時可以選擇走兩格。它永遠不能後退。把 e2 的 Pawn 走兩格。","fen":"start","task":{"k":"line","line":["e4"],"hint":"點 e2，再點 e4"}},
+ {"t":"Pawn 是唯一「走法和吃法不同」的棋子：直走、斜吃，只能吃斜前方一格。吃掉黑 Pawn。","fen":"4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1","task":{"k":"line","line":["exd5"],"hint":"斜前方是 d5"}},
+ {"t":"兩個 Pawn 正面相撞時，誰能走？","fen":"4k3/8/8/4p3/4P3/8/8/4K3 w - - 0 1","task":{"k":"quiz","opts":["白 Pawn 可以吃掉黑 Pawn","兩個都動不了"],"a":1,"why":"Pawn 不能直吃，前方被擋就卡住，除非旁邊有東西可以斜吃。"}},
+ {"t":"Promotion（升變）：Pawn 走到最後一列時，必須當場換成 Queen、Rook、Bishop 或 Knight。不受場上現有棋子限制，可以有兩個以上的 Queen。把它升成 Queen。","fen":"7k/P7/8/8/8/8/8/K7 w - - 0 1","task":{"k":"line","line":["a8=Q+"],"hint":"走到 a8 後選 Queen"}}]},
+{"id":"b6","level":"beginner","title":"將軍與三種應法","steps":[
+ {"t":"King 被攻擊叫 check（將軍），必須立刻處理。只有三種方法：移開 King、擋住攻擊線、吃掉攻擊者。Knight 和 Pawn 的將軍擋不了。現在黑 Rook 正在將軍。","fen":"4r1k1/5ppp/8/8/Q7/8/3B4/4K3 w - - 0 1","arrows":["e8e1"]},
+ {"t":"用 Bishop 擋住這條線。","fen":"4r1k1/5ppp/8/8/Q7/8/3B4/4K3 w - - 0 1","task":{"k":"line","line":["Be3"],"hint":"Bishop 可以站到 e file 上的 e3"}},
+ {"t":"同一個局面，其實有更好的應法：直接吃掉攻擊者，而且還贏了。","fen":"4r1k1/5ppp/8/8/Q7/8/3B4/4K3 w - - 0 1","task":{"k":"line","line":["Qxe8#"],"hint":"沿著 a4–e8 斜線看"}}]},
+{"id":"b7","level":"beginner","title":"將死與逼和","steps":[
+ {"t":"Checkmate（將死）：King 被將軍，而且三種應法都不成立，棋局立刻結束。黑 King 被自己的 Pawn 關住了，一步將死它。","fen":"6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1","task":{"k":"line","line":["Ra8#"],"hint":"看第 8 列"}},
+ {"t":"Stalemate（逼和）：輪到走的一方沒有被將軍，但沒有任何合法走法，結果是和棋。輪到黑方走，這盤棋的結果是？","fen":"7k/5Q2/6K1/8/8/8/8/8 b - - 0 1","task":{"k":"quiz","opts":["白方勝","和棋","繼續下"],"a":1,"why":"黑 King 沒被將軍，但 g8、g7、h7 都被控制，沒有合法走法。優勢方最常見的失誤就是這個。"}},
+ {"t":"避開逼和，一步將死黑 King。走 Qf7 會變成上一題的和棋。","fen":"7k/8/6K1/8/8/8/8/5Q2 w - - 0 1","task":{"k":"line","line":["Qf8#"],"hint":"要「將軍」，不只是圍住"}}]},
+{"id":"b8","level":"beginner","title":"Castling 王車易位","steps":[
+ {"t":"Castling（王車易位）是唯一一次動兩個棋子的走法：King 往 Rook 方向走兩格，Rook 跳到 King 的另一側。先做短易位 O-O。","fen":"r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1","task":{"k":"line","line":["O-O"],"hint":"點 King，再點 g1"}},
+ {"t":"往 Queen 側是長易位 O-O-O：King 到 c1，Rook 到 d1。","fen":"r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1","task":{"k":"line","line":["O-O-O"],"hint":"點 King，再點 c1"}},
+ {"t":"五個條件缺一不可：King 沒動過、那隻 Rook 沒動過、中間沒有棋子、King 現在沒被將軍、King 經過與到達的格子都沒被攻擊。這裡黑 Bishop 控制了 f1，只剩一邊能易位。","fen":"4k3/8/8/8/2b5/8/PP1P2PP/R3K2R w KQ - 0 1","arrows":["c4f1"],"task":{"k":"line","line":["O-O-O"],"hint":"短易位會經過 f1"}},
+ {"t":"King 曾經被將軍，但用擋的方式化解，King 和 Rook 都沒動過。之後還能易位嗎？","fen":"r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1","task":{"k":"quiz","opts":["可以","不行"],"a":0,"why":"只看 King、Rook 有沒有動過。被將過軍不會失去權利，只是「正在被將軍時」不能易位。"}}]},
+{"id":"b9","level":"beginner","title":"En passant 吃過路兵","steps":[
+ {"t":"對方 Pawn 走兩格，剛好停在你的 Pawn 旁邊時，你可以把它當成只走了一格來吃。只有緊接著的下一步能吃，過了就失效。黑方剛走 d7–d5，吃掉它。","fen":"4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2","arrows":["d7d5"],"task":{"k":"line","line":["exd6"],"hint":"你的 Pawn 會走到 d6，被吃的 Pawn 在 d5"}},
+ {"t":"黑 Pawn 分兩次、各走一格，才來到你的 Pawn 旁邊。可以 en passant 嗎？","fen":"4k3/8/8/3pP3/8/8/8/4K3 w - - 0 2","task":{"k":"quiz","opts":["可以","不行"],"a":1,"why":"必須是對方上一步剛好走了兩格。"}}]},
+{"id":"b10","level":"beginner","title":"和棋與棋桌規矩","steps":[
+ {"t":"和棋的情況：逼和、雙方同意、同一局面出現 3 次（要主動提出）、連續 50 回合沒動 Pawn 也沒吃子（要主動提出）、雙方都不可能將死對方（dead position）。如果無人提出，同一局面出現 5 次或滿 75 回合，會自動判和。","fen":"8/8/4k3/8/8/3KB3/8/8 w - - 0 1"},
+ {"t":"白方多一隻 Bishop，這盤棋的結果是？","fen":"8/8/4k3/8/8/3KB3/8/8 w - - 0 1","task":{"k":"quiz","opts":["白方可以贏","和棋"],"a":1,"why":"K+B 對 K 不可能將死，K+N 對 K 也是，直接和棋。"}},
+ {"t":"正式比賽有 touch-move：碰了自己的棋子就要走它，碰了對方的就要吃它（前提是有合法走法）。只想扶正棋子，先說「I adjust」或「j'adoube」。易位時先動 King，而且全程只用一隻手。","fen":"start"},
+ {"t":"實體棋盤比賽中你想短易位，應該先碰哪個棋子？","fen":"r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1","task":{"k":"quiz","opts":["Rook","King","都可以"],"a":1,"why":"先故意碰 Rook 再碰 King，FIDE 規則不允許你在這一步往那一側易位，得照 touch-move 走 Rook。"}}]},
+{"id":"b11","level":"beginner","title":"棋子價值與交換","steps":[
+ {"t":"常用估值：Pawn 1、Knight 3、Bishop 3、Rook 5、Queen 9。King 無價。這是經驗法則，不是規則，但足夠判斷多數交換划不划算。","fen":"start"},
+ {"t":"你用 Knight 換掉對方的 Rook。划算嗎？","fen":"4k2r/8/6N1/8/8/8/8/4K3 w - - 0 1","task":{"k":"quiz","opts":["划算，賺約 2 分","不划算","剛好平手"],"a":0,"why":"5 − 3 = 2，這種交換叫 winning the exchange。"}},
+ {"t":"每一步之前先問：哪些棋子沒人保護？Queen 有好幾個東西可以吃，只有一個能白吃一整隻棋子。","fen":"6k1/pp3pp1/4p2p/3b4/8/2n1Q3/5PPP/6K1 w - - 0 1","task":{"k":"line","line":["Qxc3"],"hint":"h6 和 e6 都有保護，c3 呢？"}}]},
+{"id":"b12","level":"beginner","title":"第一盤棋怎麼開始","steps":[
+ {"t":"開局四件事：用 Pawn 佔中央、出動 Knight 和 Bishop、早點易位、不要太早出 Queen。照著走一次：先走 e4。","fen":"start","task":{"k":"line","line":["e4","e5","Nf3","Nc6","Bc4","Bc5","O-O"],"hint":"e4 → Nf3 → Bc4 → O-O","say":["佔中央，並打開 Bishop 與 Queen 的路","出動 Knight，順便攻擊 e5","Bishop 瞄準弱點 f7","King 安全了，Rook 也上線"]}},
+ {"t":"新手最常中的招：白方用 Bishop + Queen 瞄準 f7，下一步就是將死。你是黑方，走一步擋住它。","fen":"r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3","arrows":["h5f7","c4f7"],"task":{"k":"line","line":[["g6","Qe7","Qf6"]],"hint":"擋住 Queen 的線，或多一個棋子保護 f7"}},
+ {"t":"走每一步之前的檢查清單：對方上一步想幹嘛？我有沒有棋子被攻擊？走完之後會不會白送棋子？養成這三問，就能避開大部分新手失誤。接著去「對弈」用初級對手下一盤。","fen":"start"}]},
+
+{"id":"i1","level":"intermediate","title":"看懂棋譜 SAN","steps":[
+ {"t":"SAN 的寫法：棋子字母 + 目的格。K、Q、R、B、N，Pawn 不寫字母。x 是吃子，+ 是將軍，# 是將死，O-O 是短易位，=Q 是升變。照棋譜走：Bb5。","fen":"r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3","task":{"k":"line","line":["Bb5"],"hint":"f1 的 Bishop 到 b5"}},
+ {"t":"兩個同類棋子都能到同一格時，要補上出發的 file 或 rank。走 Rad1（a file 的 Rook 到 d1）。","fen":"4k3/8/8/8/8/8/4KPPP/R6R w - - 0 1","task":{"k":"line","line":["Rad1"],"hint":"a1 的 Rook"}},
+ {"t":"Pawn 吃子寫出發的 file。「exd5」是什麼意思？","fen":"rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2","task":{"k":"quiz","opts":["d5 的 Pawn 吃 e4","e file 的 Pawn 吃 d5","Bishop 吃 d5"],"a":1,"why":"小寫字母是 file，沒有大寫字母代表是 Pawn。"}},
+ {"t":"評註符號：! 好棋、!! 妙手、? 失誤、?? 大漏著、!? 有意思、?! 可疑。PGN 是存整盤棋的文字格式，FEN 是存單一局面的一行文字。「對弈」分頁兩種都能複製。","fen":"start"}]},
+{"id":"i2","level":"intermediate","title":"Fork 雙重攻擊","steps":[
+ {"t":"Fork：一個棋子同時攻擊兩個以上目標，對方只能救一個。Knight 最擅長，因為它攻擊 Queen 時 Queen 打不到它。找出同時攻擊 King 和 Queen 的格子。","fen":"2q3k1/pp3ppp/8/3N4/8/8/PP3PPP/6K1 w - - 0 1","task":{"k":"line","line":["Ne7+","Kf8","Nxc8"],"hint":"哪一格同時打到 g8 和 c8？","say":["King 被將軍，必須先處理","賺到 Queen"]}},
+ {"t":"Pawn 也能 fork，而且最划算：它幾乎不怕被換掉。一步同時攻擊 Knight 和 Bishop。","fen":"r4rk1/ppp2ppp/2n1b3/8/3PP3/5N2/PP2BPPP/R4RK1 w - - 0 1","task":{"k":"line","line":["d5"],"hint":"往前推一格"}},
+ {"t":"找 fork 的方法：先找沒保護的棋子和 King 的位置，再看它們有沒有共同的攻擊格。","fen":"2q3k1/pp3ppp/8/3N4/8/8/PP3PPP/6K1 w - - 0 1","arrows":["e7g8","e7c8"],"marks":["e7"]}]},
+{"id":"i3","level":"intermediate","title":"Pin 牽制","steps":[
+ {"t":"Pin：攻擊一個棋子，而它後面站著更重要的棋子，所以不能動。後面是 King 時叫 absolute pin，依規則不能離開那條線。用 Rook 牽制 Queen。","fen":"4k3/ppp2ppp/8/4q3/8/8/5PPP/R4K2 w - - 0 1","task":{"k":"line","line":["Re1"],"hint":"Queen 和 King 在同一條 file"}},
+ {"t":"被 absolute pin 的棋子還能「控制」格子嗎？圖中黑 Knight 被牽制，白 King 可以走到 f3 嗎？","fen":"4k3/8/8/4n3/8/8/4R1K1/8 w - - 0 1","arrows":["e2e8"],"task":{"k":"quiz","opts":["可以，它反正不能動","不行，f3 仍算被攻擊"],"a":1,"why":"規則上，棋子就算自己不能動，仍然算攻擊它的目標格。"}},
+ {"t":"後面是 Queen 或其他棋子時叫 relative pin：可以動，但通常會虧。開局常見的 Bg5 牽制 f6 Knight 就是這種。","fen":"rnbqkb1r/ppp2ppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR b KQkq - 0 4","arrows":["g5d8"]},
+ {"t":"牽制之後的標準後續：趁它不能動，再加一個攻擊者，最好是 Pawn。e5 的 Knight 已經被釘住了。","fen":"4k3/ppp2ppp/8/4n3/8/8/PPPP2PP/4R1K1 w - - 0 1","arrows":["e1e8"],"task":{"k":"line","line":["d4","f6","dxe5"],"hint":"哪個 Pawn 能攻擊 e5？","say":["Knight 逃不掉","白賺一隻 Knight"]}}]},
+{"id":"i4","level":"intermediate","title":"Skewer 串擊","steps":[
+ {"t":"Skewer 是反過來的 pin：前面站著更值錢的棋子，被迫讓開後，後面的被吃。","fen":"4q3/8/8/4k3/8/8/6PP/R5K1 w - - 0 1","task":{"k":"line","line":["Re1+","Kd6","Rxe8"],"hint":"King 和 Queen 在同一條 file","say":["King 必須離開 e file","後面的 Queen 沒人保護"]}},
+ {"t":"Bishop 沿著斜線也能做到。","fen":"q7/8/8/3k4/8/8/5P1P/5BK1 w - - 0 1","task":{"k":"line","line":["Bg2+","Kd4","Bxa8"],"hint":"a8–h1 斜線"}}]},
+{"id":"i5","level":"intermediate","title":"Discovered attack 閃擊","steps":[
+ {"t":"移開前面的棋子，讓後面的棋子發動攻擊，叫 discovered attack。如果露出來的是將軍，移開的棋子幾乎可以為所欲為。Rook 就在 Knight 後面，利用它贏得 Queen。","fen":"4k3/pp3ppp/8/1q6/4N3/8/PP3PPP/4R1K1 w - - 0 1","task":{"k":"line","line":[["Nd6+","Nc3+"]],"hint":"Knight 移到哪裡能攻擊 b5？"}},
+ {"t":"如果移開的棋子也同時將軍，就是 double check。此時對方只有一種應法，是哪一種？","fen":"4k3/pp3ppp/3N4/1q6/8/8/PP3PPP/4R1K1 b - - 0 1","arrows":["e1e8","d6e8"],"task":{"k":"quiz","opts":["擋住","吃掉攻擊者","移動 King"],"a":2,"why":"一步不可能同時擋掉或吃掉兩個攻擊者，只能走 King。"}}]},
+{"id":"i6","level":"intermediate","title":"Back-rank 底線殺","steps":[
+ {"t":"King 被自己的 Pawn 關在底線時，任何 Rook 或 Queen 到底線都可能是將死。黑方有 Rook 守著，但你的攻擊者比較多。","fen":"r2r2k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1","task":{"k":"line","line":["Rxd8+","Rxd8","Rxd8#"],"hint":"數一數 d8 的攻擊者與防守者","say":["逼對方用最後一個防守者吃回","底線沒人了"]}},
+ {"t":"預防方法是開個透氣孔（luft）。哪一步最自然？","fen":"3r2k1/pp3ppp/8/8/8/8/PP3PPP/2R3K1 w - - 0 1","task":{"k":"quiz","opts":["h3","Kf1","什麼都不用做"],"a":0,"why":"h3 讓 King 有 h2 可逃，同時也不太削弱王翼。中局沒有急事時很值得走。"}}]},
+{"id":"i7","level":"intermediate","title":"消除防守者","steps":[
+ {"t":"看到一個目標被保護時，問：保護它的是誰？能吃掉、趕走或引開它嗎？這裡 Queen 和 Bishop 瞄準 h7，只有 f6 的 Knight 在守。","fen":"r1bq1rk1/pp2bppp/2n1pn2/6B1/3P4/2NQ1N2/PPB2PPP/R4RK1 w - - 0 1","arrows":["d3h7","f6h7"],"task":{"k":"line","line":["Bxf6","Bxf6","Qxh7#"],"hint":"先處理 f6","say":["防守者消失了","沒人守 h7"]}},
+ {"t":"黑方不該急著吃回。先走 g6 擋住比較好，但白方再走 Bxe7，黑方還是少一隻輕子。重點是：你的走法同時吃子又威脅將死，對方沒辦法兩邊顧。","fen":"r1bq1rk1/pp2bppp/2n1pB2/8/3P4/2NQ1N2/PPB2PPP/R4RK1 b - - 0 1"}]},
+{"id":"i8","level":"intermediate","title":"基本殺法實戰","steps":[
+ {"t":"雙 Rook 階梯殺：兩隻 Rook 輪流把 King 一列一列往邊緣趕，Rook 被靠近時就橫移到另一側。實際將死它。","fen":"8/8/8/4k3/8/8/8/RR4K1 w - - 0 1","task":{"k":"play","goal":"mate","max":20}},
+ {"t":"K+Q 對 K：先用 Queen 以「Knight 距離」縮小範圍，把 King 逼到邊緣，再把自己的 King 帶過來。小心逼和。","fen":"8/8/8/4k3/8/8/8/3QK3 w - - 0 1","task":{"k":"play","goal":"mate","max":25}},
+ {"t":"K+R 對 K：Rook 切出一條線，King 正面對峙時用 Rook 將軍，逼它後退一列，重複到邊緣。","fen":"8/8/8/4k3/8/8/8/R3K3 w - - 0 1","task":{"k":"play","goal":"mate","max":50}}]},
+{"id":"i9","level":"intermediate","title":"兩個實用開局","steps":[
+ {"t":"Italian Game：快速出子、瞄準 f7，之後慢慢準備 d4。適合剛開始建立開局庫的人。","fen":"start","task":{"k":"line","line":["e4","e5","Nf3","Nc6","Bc4","Bc5","c3","Nf6","d3"],"hint":"e4 → Nf3 → Bc4 → c3 → d3","say":["佔中央","攻擊 e5","瞄準 f7","準備日後推 d4","穩穩保護 e4，慢慢下"]}},
+ {"t":"Queen's Gambit：用 c4 挑戰 d5。名字叫 gambit，但黑方吃了之後很難守住那個 Pawn。","fen":"start","task":{"k":"line","line":["d4","d5","c4","e6","Nc3","Nf6","Bg5"],"hint":"d4 → c4 → Nc3 → Bg5","say":["佔中央","挑戰 d5","增加對 d5 的壓力","牽制 f6 的 Knight"]}},
+ {"t":"中級階段不用背長變化。記住前 5–6 步和背後的理由就夠了，輸棋通常是因為戰術，不是開局。","fen":"start"}]},
+{"id":"i10","level":"intermediate","title":"K+P 殘局：Opposition","steps":[
+ {"t":"Opposition（對王）：兩個 King 正面相對、中間隔一格時，輪到走的一方吃虧，因為它得讓路。走一步取得 opposition。","fen":"8/8/4k3/8/8/4K3/4P3/8 w - - 0 1","task":{"k":"line","line":["Ke4"],"hint":"讓兩個 King 之間剛好隔一格"}},
+ {"t":"King 在 Pawn 前面、而且到了第 6 列，就一定贏。把 Pawn 升變。","fen":"4k3/8/4K3/4P3/8/8/8/8 w - - 0 1","task":{"k":"play","goal":"promote","max":15}},
+ {"t":"方形法則：從 Pawn 到升變格畫一個正方形，對方 King 走得進去就追得到。輪到黑方走，追得到嗎？","fen":"8/8/8/P4k2/8/8/8/7K b - - 0 1","marks":["a5","a8","d5","d8"],"task":{"k":"quiz","opts":["追得到","追不到"],"a":1,"why":"正方形是 a5–a8–d8–d5。黑 King 在 f5，一步到不了 d file。"}}]},
+
+{"id":"a1","level":"advanced","title":"計算：Checks, Captures, Threats","steps":[
+ {"t":"計算變化時固定順序：先看所有將軍、再看吃子、再看威脅。強制性越高的走法分支越少，越容易算清楚。算到「安靜」的局面才停下來評估。","fen":"rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5"},
+ {"t":"Légal's Mate：Knight 看起來被牽制在 Queen 前，但這是 relative pin。算清楚：如果黑方貪吃 Queen，會怎樣？","fen":"rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5","task":{"k":"line","line":["Nxe5","Bxd1","Bxf7+","Ke7","Nd5#"],"hint":"先吃 e5，Queen 不用救","say":["黑方最好是 dxe5，再 Qxg4 白方多一個 Pawn","Queen 不重要，King 逃不掉","三隻輕子完成將死"]}},
+ {"t":"算棋時最容易漏掉的是什麼？","fen":"rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5","task":{"k":"quiz","opts":["自己的長變化","對方不照你預期吃回的中間著（zwischenzug）","開局理論"],"a":1,"why":"每次以為對方「一定會吃回」時，都再檢查一次他有沒有將軍或更大的威脅。"}}]},
+{"id":"a2","level":"advanced","title":"Pawn 結構","steps":[
+ {"t":"Isolated queen's pawn：d4 旁邊沒有 Pawn 能保護它。擁有方靠活躍的棋子和 e5、c5 據點進攻，對手則想換子進殘局，並封鎖 d5。","fen":"r1bq1rk1/pp2bppp/2n1pn2/8/3P4/2NB1N2/PP3PPP/R1BQ1RK1 w - - 0 1","marks":["d4","d5"]},
+ {"t":"面對對手的 IQP，下列哪個計畫比較合理？","fen":"r1bq1rk1/pp2bppp/2n1pn2/8/3P4/2NB1N2/PP3PPP/R1BQ1RK1 b - - 0 1","marks":["d5"],"task":{"k":"quiz","opts":["多換輕子並封鎖 d5","避免交換、複雜化","馬上推 g5 進攻"],"a":0,"why":"棋子越少，孤兵的弱點越明顯，活躍度的補償也越少。"}},
+ {"t":"Passed pawn 的價值隨著殘局上升。經典突破：三對三的 Pawn，King 都太遠，白先走就能硬造出一個通路兵。","fen":"7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1","task":{"k":"line","line":["b6","axb6","c6","bxc6","a6"],"hint":"中間的先衝","say":["cxb6 的話就 a6！，對稱的道理","再犧牲一個，清空 a file 的路","沒有人追得上了"]}}]},
+{"id":"a3","level":"advanced","title":"Outpost 與好壞 Bishop","steps":[
+ {"t":"Outpost：對方的 Pawn 再也無法攻擊的前線格子。黑方的 c 和 e Pawn 都過了，d5 永久是洞。把 Knight 放上去。","fen":"r2q1rk1/pp2bppp/3p4/2p1p3/4P3/2NP4/PPP2PPP/R2Q1RK1 w - - 0 1","marks":["d5"],"task":{"k":"line","line":["Nd5"],"hint":"c3 的 Knight 一步就到"}},
+ {"t":"黑方的 e7 Bishop 是好還是壞？","fen":"r2q1rk1/pp2bppp/3p4/2pNp3/4P3/3P4/PPP2PPP/R2Q1RK1 b - - 0 1","marks":["c5","d6","e5"],"task":{"k":"quiz","opts":["好 Bishop","壞 Bishop"],"a":1,"why":"c5、d6、e5 都在深格，和 Bishop 同色，擋住了它自己的路。白方的 Knight 則永久站在中央。"}}]},
+{"id":"a4","level":"advanced","title":"Open file 與第七列","steps":[
+ {"t":"Rook 要放在 open file（沒有 Pawn 的直線），目的是侵入第七列：同時攻擊 Pawn 並把 King 關在底線。","fen":"r5k1/pp3ppp/8/8/8/7P/PP3PP1/2R3K1 w - - 0 1","task":{"k":"line","line":["Rc7"],"hint":"沿 c file 前進"}},
+ {"t":"兩隻 Rook 都在第七列時威力極大。找出三步將死。","fen":"5rk1/1R3R1p/8/8/8/8/6PP/6K1 w - - 0 1","task":{"k":"line","line":["Rg7+","Kh8","Rxh7+","Kg8","Rbg7#"],"hint":"f7 的 Rook 先到 g7","say":["","再吃一個，又是將軍","第七列的完整威力"]}}]},
+{"id":"a5","level":"advanced","title":"Lucena：蓋橋","steps":[
+ {"t":"Rook 殘局最重要的贏法。白 King 在升變格上，被困在 Pawn 前。第一步：把黑 King 趕遠一條 file。","fen":"1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1"},
+ {"t":"走完整個流程：趕走 King、Rook 到第 4 列準備、King 走出來躲避將軍、最後用 Rook 擋住。","fen":"1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1","task":{"k":"line","line":["Rd1+","Ke7","Rd4","Ra1","Kc7","Rc1+","Kb6","Rb1+","Kc6","Rc1+","Kb5","Rb1+","Rb4"],"hint":"Rd1+ → Rd4 → Kc7 → Kb6 → Kc6 → Kb5 → Rb4","say":["黑 King 被切斷","這就是「橋」的材料","King 出來","繼續走近自己的 Rook","一邊躲將軍、一邊看住 b7","到達第 5 列","橋搭好了，將軍結束，Pawn 必升變"]}}]},
+{"id":"a6","level":"advanced","title":"Philidor：守和","steps":[
+ {"t":"同樣是 R+P 對 R，防守方也有必會的技巧：King 站在升變格前，Rook 守住第 6 列，不讓對方 King 前進。只要 Pawn 還沒到第 6 列，就在第 6 列橫向等待。","fen":"4k3/R7/6r1/3KP3/8/8/8/8 b - - 0 1","marks":["a6","b6","c6","d6","e6","f6","h6"]},
+ {"t":"白方剛把 Pawn 推到 e6，King 失去了躲避的地方。你是黑方，現在 Rook 該去哪？","fen":"4k3/R7/4P1r1/3K4/8/8/8/8 b - - 0 1","task":{"k":"line","line":["Rg1","Kd6","Rd1+"],"hint":"退到最遠，從後方將軍","say":["離 King 越遠越好","無限將軍，白方躲不掉，和棋"]}}]},
+{"id":"a7","level":"advanced","title":"Greek gift 犧牲","steps":[
+ {"t":"Bxh7+ 是最經典的攻王犧牲。條件：Bishop 在 b1–h7 斜線、Knight 能到 g5、Queen 能到 h5、而且 f6 沒有黑方 Knight 防守。","fen":"rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 7","arrows":["d3h7","f3g5","d1h5"]},
+ {"t":"執行它。","fen":"rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 7","task":{"k":"line","line":["Bxh7+","Kxh7","Ng5+","Kg8","Qh5"],"hint":"Bishop → Knight → Queen","say":["把 King 拉出來","Kg6 或 Kh6 也都有危險，實戰要逐一算清楚","威脅 Qh7#。黑方只能用 Queen 換掉 g5 的 Knight，子力大虧"]}},
+ {"t":"黑方 Knight 如果在 f6 而不是 d7，這個犧牲通常會失敗。為什麼？","fen":"rnbq1rk1/ppp2ppp/4pn2/3p4/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 7","task":{"k":"quiz","opts":["它守住 h7 和 h5","它攻擊 d3","它保護 b4"],"a":0,"why":"f6 的 Knight 可以直接吃回 h7，也不讓 Queen 到 h5。"}}]},
+{"id":"a8","level":"advanced","title":"Smothered mate 悶殺","steps":[
+ {"t":"King 被自己的棋子完全包圍，Knight 一將就死。關鍵是犧牲 Queen，強迫 Rook 把最後的出口堵住。","fen":"r5k1/5Npp/8/8/8/1Q6/6PP/6K1 w - - 0 1","task":{"k":"line","line":["Nh6+","Kh8","Qg8+","Rxg8","Nf7#"],"hint":"先用 Knight 做 double check","say":["double check，只能走 King","犧牲 Queen，Rook 必須吃","悶殺"]}},
+ {"t":"第一步之後如果黑方走 Kf8 而不是 Kh8，怎麼收尾？","fen":"r4k2/6pp/7N/8/8/1Q6/6PP/6K1 w - - 0 1","task":{"k":"line","line":["Qf7#"],"hint":"Knight 保護著 f7"}}]},
+{"id":"a9","level":"advanced","title":"Zugzwang","steps":[
+ {"t":"Zugzwang：輪到你走反而是壞事，因為任何走法都會讓局面變差。西洋棋不能 pass，所以這在殘局是真正的武器。輪到誰走，結果會如何？","fen":"8/8/8/2Kp4/3Pk3/8/8/8 w - - 0 1","task":{"k":"quiz","opts":["輪到誰走，誰就輸","白方必勝","必和"],"a":0,"why":"先動的 King 必須放棄保護自己的 Pawn，對方吃掉後就能護送另一個升變。這叫 trébuchet。"}},
+ {"t":"利用 zugzwang 取勝：讓黑方不得不讓路。白方先走，贏下這個殘局。","fen":"8/8/4k3/8/8/4K3/4P3/8 w - - 0 1","task":{"k":"play","goal":"promote","max":25}}]},
+{"id":"a10","level":"advanced","title":"開局庫：Ruy Lopez 與 Najdorf","steps":[
+ {"t":"Ruy Lopez：對 c6 的 Knight 施壓，間接爭奪 e5，之後用 c3、d4 建立中央。","fen":"start","task":{"k":"line","line":["e4","e5","Nf3","Nc6","Bb5","a6","Ba4","Nf6","O-O"],"hint":"e4 → Nf3 → Bb5 → Ba4 → O-O","say":["","","對守 e5 的 Knight 施壓","保留壓力","e4 暫時不用保護：Nxe4 之後有 Re1 或 d4 拿回來"]}},
+ {"t":"你執黑：Sicilian Najdorf。用 c Pawn 換白方中央的 d Pawn，取得半開放的 c file 與不平衡局面。","fen":"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1","task":{"k":"line","line":["c5","Nf3","d6","d4","cxd4","Nxd4","Nf6","Nc3","a6"],"hint":"c5 → d6 → cxd4 → Nf6 → a6","say":["不讓白方輕鬆拿下 d4","控制 e5","用側翼 Pawn 換中央 Pawn","攻擊 e4，逼 Nc3 擋住 c Pawn","控制 b5，準備 e5 或 b5"]}},
+ {"t":"進階階段的練習比例建議：戰術與計算為主，其次是自己的對局檢討，再來是殘局，最後才是開局。每盤輸棋找出第一個決定性的失誤，並寫下當時漏看了什麼。","fen":"start"}]}
+]
