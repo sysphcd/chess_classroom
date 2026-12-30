@@ -15,7 +15,7 @@ A bilingual (English and Traditional Chinese) app that teaches chess, from how t
 - **Three levels:** beginner, intermediate and advanced. The level sets the lessons, the puzzles and the strength of the computer opponent.
 - **Lessons:** 32 interactive lessons (12 / 10 / 10), covering rules, tactics, openings and endings.
 - **Puzzles:** 36 puzzles, 12 per level.
-- **Play:** play the computer or a friend on the same device. Includes hints, undo, coach comments, a position editor, and FEN / PGN support.
+- **Play:** play against the computer at three strengths. Includes hints, undo, coach comments, a position editor, and FEN / PGN support.
 - **Rules:** a searchable rule book and glossary, summarised from the FIDE Laws of Chess (2023).
 - **Progress:** your place in each level, solved puzzles and current game are saved in the browser.
 
@@ -85,7 +85,7 @@ The app needs no API keys or passwords. `.gitignore` excludes common credential 
 - 三個等級：初級、中級、高級，決定課程、題目和電腦對手的強度
 - 課程：32 課互動教學（12／10／10）
 - 練習：36 題，每級 12 題
-- 對弈：對電腦或雙人同機，有提示、悔棋、教練點評、自訂局面、FEN／PGN
+- 對弈：對手是三種強度的電腦 AI，有提示、悔棋、教練點評、自訂局面、FEN／PGN
 - 規則：可搜尋的規則手冊與術語表，依 FIDE 2023 版規則整理
 - 進度：每個等級的位置、已解題目和進行中的棋局都存在瀏覽器裡
 

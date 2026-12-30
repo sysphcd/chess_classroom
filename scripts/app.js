@@ -12,6 +12,8 @@ const KEY = 'chess-coach-v1', calm = matchMedia('(prefers-reduced-motion:reduce)
 // ---------- saved state
 const S = { lang: 'zh', level: 'beginner', tab: 'learn', at: {}, st: {}, solved: {}, pz: {}, q: '', coach: true, game: { start: E.START, moves: [], mode: 'w', end: null } };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* first visit or storage blocked */ }
+const fix = () => { if (S.game.mode !== 'b') S.game.mode = 'w'; }; // games saved by the old two-player mode continue against the computer
+fix();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* works without storage */ } };
 let run = 0; // changes whenever the view changes, so late timers and engine answers are dropped
 const later = (ms, f) => { const r = run; setTimeout(() => r === run && f(), ms); };
@@ -173,11 +175,11 @@ function replay() { // rebuild positions from the saved move list
   for (const u of S.game.moves) { const m = E.find(p, u); if (m == null) break; G.san.push(E.san(p, m)); G.mv.push(m); p = E.after(p, m); G.pos.push(p); G.keys.push(E.key(p)); }
   S.game.moves.length = G.mv.length;
 }
-const cur = () => G.pos[G.pos.length - 1], gst = () => S.game.end ? { over: true, type: S.game.end.type, winner: S.game.end.winner } : E.status(cur(), G.keys), human = () => S.game.mode === 'two' ? [1, -1] : [S.game.mode === 'b' ? -1 : 1];
+const cur = () => G.pos[G.pos.length - 1], gst = () => S.game.end ? { over: true, type: S.game.end.type, winner: S.game.end.winner } : E.status(cur(), G.keys), human = () => [S.game.mode === 'b' ? -1 : 1];
 const OVER = { checkmate: ['將死', 'by checkmate'], stalemate: ['逼和', 'Draw by stalemate'], insufficient: ['子力不足，和棋', 'Draw: not enough material'], fivefold: ['同一局面五次，和棋', 'Draw: same position five times'], '75move': ['75 回合沒有進展，和棋', 'Draw: 75 moves without progress'], resign: ['認輸', 'by resignation'], draw: ['提和成立，和棋', 'Draw by claim'] };
 function push(u) { S.game.moves.push(u); replay(); tip = []; view = null; save(); }
 async function aiTurn() {
-  if (S.game.mode === 'two' || gst().over || human().includes(cur().t)) return; const r = run; thinking = true; render();
+  if (gst().over || human().includes(cur().t)) return; const r = run; thinking = true; render();
   const a = await think(E.fen(cur()), { ...E.LEVELS[S.level], avoid: G.keys.slice(0, -1) }); if (r !== run) return; thinking = false; push(a.uci); render(true);
 }
 async function userMove(m) {
@@ -197,18 +199,18 @@ function newGame(start, mode) { run++; S.game = { start, moves: [], mode, end: n
 function viewPlay(anim) {
   if (ed) return viewEdit(); if (!G) { replay(); later(50, aiTurn); }
   const st = gst(), n = view ?? G.mv.length, p = G.pos[n], live = n === G.mv.length, fl = flip ?? S.game.mode === 'b', lv = lvl();
-  $('head').innerHTML = `<div class="meta">${S.game.mode === 'two' ? tr('雙人同機', 'Two players') : tr(`你執${S.game.mode === 'b' ? '黑' : '白'}，對手：${lv}`, `You play ${S.game.mode === 'b' ? 'Black' : 'White'}. Opponent: ${lv}`)}</div><h2>${st.over ? (st.winner ? tr(`${side(st.winner)}勝，${OVER[st.type][0]}`, `${side(st.winner)} wins ${OVER[st.type][1]}`) : tr(...OVER[st.type])) : !live ? tr(`回看第 ${n} 手`, `Viewing half-move ${n}`) : thinking ? tr('思考中', 'Thinking') : tr(`輪到${side(cur().t)}${st.check ? '，被將軍' : ''}`, `${side(cur().t)} to move${st.check ? ', in check' : ''}`)}</h2>${note(msg)}`;
+  $('head').innerHTML = `<div class="meta">${tr(`你執${S.game.mode === 'b' ? '黑' : '白'}，對手：${lv}`, `You play ${S.game.mode === 'b' ? 'Black' : 'White'}. Opponent: ${lv}`)}</div><h2>${st.over ? (st.winner ? tr(`${side(st.winner)}勝，${OVER[st.type][0]}`, `${side(st.winner)} wins ${OVER[st.type][1]}`) : tr(...OVER[st.type])) : !live ? tr(`回看第 ${n} 手`, `Viewing half-move ${n}`) : thinking ? tr('思考中', 'Thinking') : tr(`輪到${side(cur().t)}${st.check ? '，被將軍' : ''}`, `${side(cur().t)} to move${st.check ? ', in check' : ''}`)}</h2>${note(msg)}`;
   $('act').innerHTML = `<div class="row">${btn('undo', tr('悔棋', 'Undo'), { off: !G.mv.length })}${btn('hint', tr('提示', 'Hint'), { off: st.over || thinking })}${btn('flip', tr('翻轉', 'Flip'))}${btn('back', '◀', { off: !n }).replace('>◀', ' aria-label="' + tr('上一手', 'Previous move') + '">◀')}${btn('fwd', '▶', { off: live }).replace('>▶', ' aria-label="' + tr('下一手', 'Next move') + '">▶')}${st.claim ? btn('draw', tr('提和', 'Claim draw'), { pri: 1 }) : ''}${st.over || !G.mv.length ? '' : btn('resign', tr('認輸', 'Resign'))}</div>`;
   let mv = ''; if (G.san.length) { if (G.pos[0].t < 0) mv += `<span>${G.pos[0].n}.</span><span>…</span>`; G.san.forEach((s, i) => { mv += (G.pos[i].t > 0 ? `<span>${G.pos[i].n}.</span>` : '') + `<button data-a="see:${i + 1}" aria-current="${n === i + 1}">${s}</button>`; }); }
   const keep = $('fen')?.value;
-  $('list').innerHTML = `${mv ? `<h3>${tr('棋譜', 'Moves')}</h3><div class="moves">${mv}</div>` : ''}<h3>${tr('新的一盤', 'New game')}</h3><div class="row">${btn('new:w', tr('執白', 'Play White'), { pri: 1 })}${btn('new:b', tr('執黑', 'Play Black'))}${btn('new:two', tr('雙人', 'Two players'))}${btn('edit', tr('自訂局面', 'Set up position'))}</div><label class="chk"><input type="checkbox" id="coach" ${S.coach ? 'checked' : ''}>${tr('教練點評與局勢條', 'Coach comments and evaluation bar')}</label><h3>${tr('匯入與匯出', 'Import and export')}</h3><div class="row">${btn('copy:fen', copied === 'fen' ? tr('已複製', 'Copied') : tr('複製 FEN', 'Copy FEN'))}${btn('copy:pgn', copied === 'pgn' ? tr('已複製', 'Copied') : tr('複製 PGN', 'Copy PGN'))}</div><div class="field"><input id="fen" placeholder="${tr('貼上 FEN', 'Paste a FEN')}" aria-label="${tr('貼上 FEN', 'Paste a FEN')}">${btn('load', tr('載入', 'Load'))}</div><div id="fenErr"></div>`;
+  $('list').innerHTML = `${mv ? `<h3>${tr('棋譜', 'Moves')}</h3><div class="moves">${mv}</div>` : ''}<h3>${tr('新的一盤', 'New game')}</h3><div class="row">${btn('new:w', tr('執白', 'Play White'), { pri: 1 })}${btn('new:b', tr('執黑', 'Play Black'))}${btn('edit', tr('自訂局面', 'Set up position'))}</div><label class="chk"><input type="checkbox" id="coach" ${S.coach ? 'checked' : ''}>${tr('教練點評與局勢條', 'Coach comments and evaluation bar')}</label><h3>${tr('匯入與匯出', 'Import and export')}</h3><div class="row">${btn('copy:fen', copied === 'fen' ? tr('已複製', 'Copied') : tr('複製 FEN', 'Copy FEN'))}${btn('copy:pgn', copied === 'pgn' ? tr('已複製', 'Copied') : tr('複製 PGN', 'Copy PGN'))}</div><div class="field"><input id="fen" placeholder="${tr('貼上 FEN', 'Paste a FEN')}" aria-label="${tr('貼上 FEN', 'Paste a FEN')}">${btn('load', tr('載入', 'Load'))}</div><div id="fenErr"></div>`;
   if (keep) $('fen').value = keep; const mb = $('list').querySelector('.moves'); if (mb) { const c = mb.querySelector('[aria-current=true]'); mb.scrollTop = c ? c.offsetTop - mb.offsetTop - 90 : 0; }
   evalBar.hidden = !S.coach; const w = 50 + 50 * Math.tanh(score / 500); evalBar.firstChild.style.width = w + '%'; evalBar.setAttribute('aria-label', tr(`局勢條，白方 ${Math.round(w)}%`, `Evaluation bar, White ${Math.round(w)}%`));
   board.set({ pos: p, flip: fl, last: n ? [E.from(G.mv[n - 1]), E.to(G.mv[n - 1])] : [], arrows: live ? tip : [], mode: live && !st.over && human().includes(p.t) ? 'move' : 'off', sides: human(), onMove: userMove, anim });
 }
 function viewEdit() {
   $('head').innerHTML = `<h2>${tr('自訂局面', 'Set up position')}</h2><p>${tr('選一個棋子，再點棋盤放上去。同一格再點一次會移除。', 'Pick a piece, then tap the board to place it. Tap the same square again to remove it.')}</p>${note(msg)}`;
-  $('act').innerHTML = `<div class="pal">${[1, 2, 3, 4, 5, 6, 0, -1, -2, -3, -4, -5, -6].map(v => `<button data-a="pal:${v}" aria-pressed="${ed.v === v}" aria-label="${v ? sideS(v) + ' ' + PN[Math.abs(v)] : tr('清除', 'Erase')}">${v ? piece(v) : tr('清除', 'Erase')}</button>`).join('')}</div><div class="row">${btn('eturn', tr(`${side(ed.pos.t)}先走`, `${side(ed.pos.t)} moves first`))}${btn('eclear', tr('清空', 'Clear board'))}${btn('estart', tr('起始擺法', 'Starting position'))}</div><div class="row" style="margin-top:8px">${btn('ego:w', tr('執白開始', 'Start as White'), { pri: 1 })}${btn('ego:b', tr('執黑開始', 'Start as Black'))}${btn('ego:two', tr('雙人', 'Two players'))}${btn('ecancel', tr('取消', 'Cancel'))}</div>`;
+  $('act').innerHTML = `<div class="pal">${[1, 2, 3, 4, 5, 6, 0, -1, -2, -3, -4, -5, -6].map(v => `<button data-a="pal:${v}" aria-pressed="${ed.v === v}" aria-label="${v ? sideS(v) + ' ' + PN[Math.abs(v)] : tr('清除', 'Erase')}">${v ? piece(v) : tr('清除', 'Erase')}</button>`).join('')}</div><div class="row">${btn('eturn', tr(`${side(ed.pos.t)}先走`, `${side(ed.pos.t)} moves first`))}${btn('eclear', tr('清空', 'Clear board'))}${btn('estart', tr('起始擺法', 'Starting position'))}</div><div class="row" style="margin-top:8px">${btn('ego:w', tr('執白開始', 'Start as White'), { pri: 1 })}${btn('ego:b', tr('執黑開始', 'Start as Black'))}${btn('ecancel', tr('取消', 'Cancel'))}</div>`;
   $('list').innerHTML = ''; evalBar.hidden = true;
   board.set({ pos: ed.pos, mode: 'tap', onTap: s => { const b = ed.pos.b; b[s] = b[s] === ed.v ? 0 : ed.v; ed.pos.k = [b.indexOf(-6), 0, b.indexOf(6)]; say(); render(); } });
 }
@@ -241,7 +243,7 @@ const A = {
   async hint() { const r = run; thinking = true; render(); const a = await think(E.fen(cur()), { time: 1000 }); if (r !== run) return; thinking = false; tip = [a.uci.slice(0, 4)]; view = null; say(tr(`可以考慮 ${a.san}。後續可能是 ${a.line.slice(0, 4).join(' ')}。`, `Consider ${a.san}. Play might continue ${a.line.slice(0, 4).join(' ')}.`)); render(); },
   flip() { flip = !(flip ?? S.game.mode === 'b'); render(); },
   back() { view = (view ?? G.mv.length) - 1; render(); }, fwd() { view = view + 1; if (view >= G.mv.length) view = null; render(); }, see(n) { view = +n === G.mv.length ? null : +n; render(); },
-  resign() { run++; thinking = false; const t = S.game.mode === 'two' ? cur().t : human()[0]; S.game.end = { type: 'resign', winner: -t }; save(); render(); },
+  resign() { run++; thinking = false; S.game.end = { type: 'resign', winner: -human()[0] }; save(); render(); },
   draw() { run++; thinking = false; S.game.end = { type: 'draw', winner: 0 }; save(); render(); },
   async copy(k) { const t = k === 'fen' ? E.fen(G.pos[view ?? G.mv.length]) : pgn(); try { await navigator.clipboard.writeText(t); copied = k; } catch (e) { $('fen').value = t.replace(/\n+/g, ' '); $('fen').select(); return; } render(); setTimeout(() => { copied = ''; if (S.tab === 'play' && !ed) render(); }, 1500); },
   load() { const f = $('fen').value.trim(), e = f ? E.validate(f) : ' '; if (e) { $('fenErr').innerHTML = note([f ? err(e) : tr('請先貼上 FEN', 'Paste a FEN first.'), 'bad']); return; } $('fen').value = ''; newGame(E.fen(E.parse(f)), S.game.mode); $('stage').scrollIntoView({ block: 'start' }); },
@@ -261,7 +263,7 @@ function render(anim) {
   const r = S.tab === 'rules'; $('stage').hidden = r; $('rules').hidden = !r; $('levels').style.visibility = r ? 'hidden' : ''; if (S.tab !== 'play') evalBar.hidden = true;
   ({ learn: viewLearn, puzzle: viewPuzzle, play: viewPlay, rules: viewRules })[S.tab](anim);
 }
-const start = d => { if (d && d.level) { Object.assign(S, d); $('q').value = S.q; } render(); };
+const start = d => { if (d && d.level) { Object.assign(S, d); fix(); $('q').value = S.q; } render(); };
 window.claude?.hot?.snapshot?.(() => S);
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
 }
